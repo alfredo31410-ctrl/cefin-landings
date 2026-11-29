@@ -9,7 +9,7 @@ import {
   trackMetaEvent,
 } from "@/lib/meta-pixel";
 
-const WHATSAPP_URL = "https://chat.whatsapp.com/Cfz2pwgmIuN3ZmtrFaAKE1?s=cl&p=a&iam=2";
+const WHATSAPP_URL = "https://chat.whatsapp.com/Lvm4A9xq0HV9IYeY43hGnj?s=cl&p=a&iam=2";
 const LEAD_TRACKED_STORAGE_KEY = "cefin:resico-personas-fisicas:lead-tracked";
 
 export default function GraciasResicoPage() {
