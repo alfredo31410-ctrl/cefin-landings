@@ -1,0 +1,53 @@
+<!-- HERO CEFIN EXPERIENCE: video de fondo en loop -->
+<section class="hero">
+  <video class="hero__video" autoplay muted loop playsinline preload="auto"
+         poster="cefin-hero-poster.jpg" aria-hidden="true">
+    <!-- Móvil (vertical) -->
+    <source src="cefin-hero-9x16.mp4" type="video/mp4" media="(max-width: 767px) and (orientation: portrait)">
+    <!-- Escritorio -->
+    <source src="cefin-hero-16x9.webm" type="video/webm">
+    <source src="cefin-hero-16x9.mp4" type="video/mp4">
+  </video>
+
+  <div class="hero__content">
+    <!-- Tus textos y botones actuales -->
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; min-height: 100vh; overflow: hidden; background: #071a20; }
+  .hero__video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: 60% center; /* conserva la acción hacia la derecha */
+    z-index: 0;
+  }
+  /* Capa extra opcional por si necesitas más contraste en el texto */
+  .hero::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(90deg, rgba(4,20,26,.35) 0%, rgba(4,20,26,0) 60%);
+  }
+  .hero__content { position: relative; z-index: 2; }
+
+  @media (max-width: 767px) {
+    .hero__video { object-position: center; }
+  }
+  /* Accesibilidad: sin movimiento si el usuario lo pide */
+  @media (prefers-reduced-motion: reduce) {
+    .hero__video { display: none; }
+    .hero { background: #071a20 url("cefin-hero-poster.jpg") center / cover no-repeat; }
+  }
+</style>
+
+<!-- Nota: algunos navegadores ignoran "media" dentro de <source> en <video>.
+     Si en móvil se carga la versión horizontal, usa este script: -->
+<script>
+  (function () {
+    var v = document.querySelector('.hero__video');
+    if (!v) return;
+    if (window.matchMedia('(max-width: 767px) and (orientation: portrait)').matches) {
+      v.poster = 'cefin-hero-poster-9x16.jpg';
+      v.innerHTML = '<source src="cefin-hero-9x16.mp4" type="video/mp4">';
+      v.load();
+    }
+  })();
+</script>

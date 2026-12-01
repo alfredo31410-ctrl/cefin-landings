@@ -74,7 +74,7 @@ export default function ReformasGraciasPage() {
           </section>
           <div className={styles.action} style={{ order: 3 }}>
             <a
-              href="https://chat.whatsapp.com/JbB8vlsIpXtJWEEa3RlKK0"
+              href="https://chat.whatsapp.com/KPvLjsMLUUzBNDMwlFF7Bb"
               target="_blank"
               rel="noopener noreferrer"
               data-reformas-whatsapp-group
