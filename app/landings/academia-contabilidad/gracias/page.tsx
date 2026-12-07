@@ -1,12 +1,11 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import {
   getMetaPixelNoscriptUrl,
   getMetaPixelScript,
   initializeMetaPixel,
-  META_CURRENCY,
 } from "@/lib/meta-pixel";
 import {
   getAcademiaEventId,
@@ -14,13 +13,15 @@ import {
   persistAcademiaRegistrationSession,
   type AcademiaRegistrationSession,
 } from "@/lib/academia-contabilidad-tracking-session";
+import { WHATSAPP_GROUPS } from "@/lib/academia-whatsapp-groups";
 
-const WHATSAPP_URL = "https://chat.whatsapp.com/DlJfD54MjZK4AliRDrcRb5";
+const WHATSAPP_URL = WHATSAPP_GROUPS[0].url;
 const HERO_IMAGE_URL =
   "https://cefin-landings-z9uk.vercel.app/academia-contabilidad/alfredo.png";
 
 export default function GraciasAcademiaContabilidadPage() {
   const sessionRef = useRef<AcademiaRegistrationSession | null>(null);
+  const isRedirectingRef = useRef(false);
   const [registrationStatus, setRegistrationStatus] = useState<
     "checking" | "valid" | "invalid"
   >("checking");
@@ -45,18 +46,19 @@ export default function GraciasAcademiaContabilidadPage() {
       if (typeof window.fbq === "function") {
         session.registrationTracked = true;
         persistAcademiaRegistrationSession(session);
+        // Solo se dispara después de una redirección válida desde el formulario.
+        // `registrationTracked` y este eventID estable evitan duplicados por
+        // recargas, navegación atrás/adelante o la reejecución de React.
         window.fbq(
           "track",
-          "CompleteRegistration",
+          "Lead",
           {
-            content_name: "Academia Contabilidad | Registro completado",
+            content_name: "Contabilidad de Cero a 100 | Lead registrado",
             content_category: "Clase gratuita",
             landing_slug: "academia-contabilidad",
-            event_date: "2026-09-22",
+            event_date: "2026-12-15",
             event_time: "11:00 a. m. CDMX",
-            status: "completed",
-            value: 0,
-            currency: META_CURRENCY,
+            status: "registered",
           },
           { eventID: getAcademiaEventId("registration", session.id) },
         );
@@ -68,28 +70,45 @@ export default function GraciasAcademiaContabilidadPage() {
     };
   }, []);
 
-  const handleWhatsAppClick = () => {
+  const handleWhatsAppClick = async (
+    event: MouseEvent<HTMLAnchorElement>,
+  ) => {
+    event.preventDefault();
+    if (isRedirectingRef.current) return;
+    isRedirectingRef.current = true;
+
     const session = sessionRef.current;
-    if (!session || session.contactTracked) return;
+    if (session && !session.contactTracked) {
+      initializeMetaPixel();
+      if (typeof window.fbq === "function") {
+        session.contactTracked = true;
+        persistAcademiaRegistrationSession(session);
+        window.fbq(
+          "track",
+          "Contact",
+          {
+            content_name: "Academia Contabilidad | Grupo de WhatsApp",
+            content_category: "Grupo de WhatsApp",
+            landing_slug: "academia-contabilidad",
+            source: "thank_you_page",
+            destination: "whatsapp_group",
+            status: "clicked",
+          },
+          { eventID: getAcademiaEventId("contact", session.id) },
+        );
+      }
+    }
 
-    initializeMetaPixel();
-    if (typeof window.fbq !== "function") return;
-
-    session.contactTracked = true;
-    persistAcademiaRegistrationSession(session);
-    window.fbq(
-      "track",
-      "Contact",
-      {
-        content_name: "Academia Contabilidad | Grupo de WhatsApp",
-        content_category: "Grupo de WhatsApp",
-        landing_slug: "academia-contabilidad",
-        source: "thank_you_page",
-        destination: "whatsapp_group",
-        status: "clicked",
-      },
-      { eventID: getAcademiaEventId("contact", session.id) },
-    );
+    try {
+      const response = await fetch(
+        "/landings/academia-contabilidad/api/whatsapp",
+        { method: "POST", cache: "no-store" },
+      );
+      const payload = (await response.json()) as { url?: string };
+      window.location.assign(response.ok && payload.url ? payload.url : WHATSAPP_URL);
+    } catch {
+      window.location.assign(WHATSAPP_URL);
+    }
   };
 
   return (
@@ -182,7 +201,7 @@ export default function GraciasAcademiaContabilidadPage() {
                     Fecha
                   </p>
                   <p className="mt-1 text-lg font-black text-white min-[380px]:text-xl">
-                    Martes 22 de septiembre
+                    Martes 15 de diciembre
                   </p>
                 </div>
 

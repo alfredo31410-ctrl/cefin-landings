@@ -34,7 +34,7 @@ declare global {
 const LIVE_PAGE_DATA = {
   title: "Academia de Contabilidad Basica",
   subtitle:
-    "Este martes 22 de septiembre tienes una clase guiada para recuperar seguridad, entender la contabilidad desde la base y volver a ejercer con claridad.",
+    "Este martes 15 de diciembre tienes una clase guiada para recuperar seguridad, entender la contabilidad desde la base y volver a ejercer con claridad.",
   pageBackgroundImage:
     "https://cefin-landings-z9uk.vercel.app/academia-contabilidad/academia-live-bg.png",
   heroImage:
@@ -52,10 +52,10 @@ const LIVE_PAGE_DATA = {
   priceCurrency: "MXN",
   productValue: 3387,
   presenter: "Mtro. Alfredo Cobos",
-  broadcastDayLabel: "Martes 22 de septiembre",
+  broadcastDayLabel: "Martes 15 de diciembre",
   broadcastTimeLabel: "11:00 a. m. (CDMX)",
   liveNoticeTitle:
-    "Tu clase especial abre el martes 22 de septiembre a las 11:00 a. m.",
+    "Tu clase especial abre el martes 15 de diciembre a las 11:00 a. m.",
   liveNoticeBody:
     "En ese horario podras entrar, seguir la sesion completa y aprovechar la invitacion especial que aparece al final de la clase.",
   enrollmentTitle: "Entra hoy a la Academia de Contabilidad Basica",
@@ -106,15 +106,15 @@ const YOUTUBE_EMBED_URL =
 
 /**
  * REGLAS DEL EVENTO
- * - martes 22 de septiembre de 2026
+ * - martes 15 de diciembre de 2026
  * - 11:00 a. m.
  * - hora CDMX
  * - con una ventana total configurable
  */
 const LIVE_TIMEZONE = "America/Mexico_City";
 const LIVE_EVENT_YEAR = 2026;
-const LIVE_EVENT_MONTH = 9;
-const LIVE_EVENT_DAY = 22;
+const LIVE_EVENT_MONTH = 12;
+const LIVE_EVENT_DAY = 15;
 const LIVE_START_HOUR = 11;
 const LIVE_START_MINUTE = 0;
 const LIVE_DURATION_MINUTES = 84;

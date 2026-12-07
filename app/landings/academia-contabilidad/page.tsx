@@ -14,7 +14,7 @@ import {
   syncAcademiaAttributionFields,
 } from "@/lib/academia-contabilidad-tracking-session";
 
-const ACTIVE_CAMPAIGN_FORM_ID = 347;
+const ACTIVE_CAMPAIGN_FORM_ID = 421;
 const FORM_CLASS = `_form_${ACTIVE_CAMPAIGN_FORM_ID}`;
 const HERO_IMAGE_URL =
   "https://cefin-landings-z9uk.vercel.app/academia-contabilidad/alfredo.png";
@@ -22,7 +22,7 @@ const WEBINAR_EVENT = {
   content_name: "Academia de Contabilidad Básica",
   content_category: "Clase gratuita",
   landing_slug: "academia-contabilidad",
-  event_date: "2026-09-22",
+  event_date: "2026-12-15",
   event_time: "11:00 a. m. CDMX",
 } as const;
 
@@ -56,7 +56,7 @@ export default function AcademiaContabilidadPage() {
     if (!isModalOpen) return;
 
     const oldScript = document.getElementById(
-      "activecampaign-academia-contabilidad-form-347",
+      `activecampaign-academia-contabilidad-form-${ACTIVE_CAMPAIGN_FORM_ID}`,
     );
     if (oldScript) oldScript.remove();
 
@@ -137,7 +137,7 @@ export default function AcademiaContabilidadPage() {
     observer.observe(document.body, { childList: true, subtree: true });
 
     const script = document.createElement("script");
-    script.id = "activecampaign-academia-contabilidad-form-347";
+    script.id = `activecampaign-academia-contabilidad-form-${ACTIVE_CAMPAIGN_FORM_ID}`;
     script.src = `https://cefincapacitacion.activehosted.com/f/embed.php?id=${ACTIVE_CAMPAIGN_FORM_ID}`;
     script.type = "text/javascript";
     script.charset = "utf-8";
@@ -175,11 +175,11 @@ export default function AcademiaContabilidadPage() {
 
       <main className="relative min-h-screen overflow-x-hidden bg-[#210828] text-white">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_14%,rgba(255,85,120,0.32),transparent_24%),radial-gradient(circle_at_86%_12%,rgba(168,85,247,0.42),transparent_26%),linear-gradient(135deg,#3a123e_0%,#2b0d4a_42%,#1a0321_100%)]" />
+          <div className="hero-aurora absolute inset-0 bg-[radial-gradient(circle_at_18%_14%,rgba(255,85,120,0.32),transparent_24%),radial-gradient(circle_at_86%_12%,rgba(168,85,247,0.42),transparent_26%),linear-gradient(135deg,#3a123e_0%,#2b0d4a_42%,#1a0321_100%)]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.18)_0,rgba(255,255,255,0)_58%)] opacity-[0.18]" />
           <div className="absolute inset-0 opacity-[0.14] [background-image:radial-gradient(rgba(255,255,255,0.55)_1.2px,transparent_1.2px)] [background-size:36px_36px]" />
-          <div className="absolute left-[34%] top-[10%] hidden h-[78%] w-[48%] rounded-full border border-white/15 lg:block" />
-          <div className="absolute left-[41%] top-[16%] hidden h-[62%] w-[34%] rounded-full border border-white/10 lg:block" />
+          <div className="hero-orbit absolute left-[34%] top-[10%] hidden h-[78%] w-[48%] rounded-full border border-white/15 lg:block" />
+          <div className="hero-orbit-reverse absolute left-[41%] top-[16%] hidden h-[62%] w-[34%] rounded-full border border-white/10 lg:block" />
           <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#1a0321] via-[#1a0321]/90 to-transparent" />
         </div>
 
@@ -187,7 +187,7 @@ export default function AcademiaContabilidadPage() {
           <img
             src={HERO_IMAGE_URL}
             alt="Alfredo Cobos"
-            className="absolute bottom-0 left-[2%] h-[92%] w-auto max-w-none object-contain opacity-95"
+            className="hero-portrait absolute bottom-0 left-[2%] h-[92%] w-auto max-w-none object-contain opacity-95"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#210828]/26" />
           <div className="absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-[#1a0321] via-[#1a0321]/88 to-transparent" />
@@ -216,32 +216,34 @@ export default function AcademiaContabilidadPage() {
 
           <div className="relative z-10 ml-auto w-full max-w-4xl">
             <div className="flex flex-col items-stretch gap-4 sm:gap-5 lg:items-end">
-              <div className="w-full max-w-[520px] rounded-[1.5rem] border border-white/10 bg-white/12 px-5 py-5 text-left shadow-[0_18px_60px_rgba(255,94,122,0.18)] backdrop-blur sm:rounded-[2rem] sm:px-6 sm:py-5 lg:-mt-4 lg:text-right">
+              <div className="hero-reveal hero-reveal-one w-full max-w-[520px] rounded-[1.5rem] border border-white/10 bg-white/12 px-5 py-5 text-left shadow-[0_18px_60px_rgba(255,94,122,0.18)] backdrop-blur sm:rounded-[2rem] sm:px-6 sm:py-5 lg:-mt-4 lg:text-right">
                 <p className="text-[clamp(1.2rem,5.2vw,1.875rem)] leading-[1.18] text-white">
                   Aprende Contabilidad desde Cero y transforma tu forma de
                   entender los negocios.
                 </p>
                 <p className="mt-4 text-[clamp(1.65rem,7vw,2.25rem)] font-black leading-[1.12] text-white sm:mt-3">
-                  Martes 22 de septiembre, 11:00 a. m. (CDMX)
+                  Martes 15 de diciembre, 11:00 a. m. (CDMX)
                 </p>
               </div>
 
-              <div className="w-full max-w-full overflow-hidden py-1 text-center lg:overflow-visible lg:text-right">
-                <p className="text-[clamp(1.8rem,8.8vw,3.2rem)] font-black uppercase leading-none tracking-[0.2em] text-white/72 sm:tracking-[0.28em]">
-                  Academia
-                </p>
-                <p
-                  className="mt-1 text-[clamp(3.4rem,18vw,8.7rem)] font-black uppercase leading-[0.82] tracking-[-0.08em] text-transparent opacity-95"
-                  style={{ WebkitTextStroke: "2px #ff6a57" }}
-                >
-                  BÁSICA
-                </p>
-                <h1 className="mt-0 whitespace-nowrap text-[clamp(2.1rem,10.2vw,6.7rem)] font-black uppercase leading-[0.94] tracking-[-0.035em] text-white sm:-mt-2 sm:tracking-[0.01em]">
-                  Contabilidad
+              <div className="premium-title hero-reveal hero-reveal-two w-full max-w-full overflow-hidden py-1 text-center lg:overflow-visible lg:text-right">
+                <h1 className="font-black uppercase" aria-label="Contabilidad de Cero a 100">
+                  <span className="title-kicker block text-[clamp(1.35rem,6vw,2.65rem)] leading-none tracking-[0.2em] text-white/72 sm:tracking-[0.28em]">
+                    Contabilidad
+                  </span>
+                  <span
+                    className="title-outline mt-1 block text-[clamp(2.65rem,13.6vw,6.55rem)] leading-[0.82] tracking-[-0.08em] text-transparent opacity-95"
+                    style={{ WebkitTextStroke: "2px #ff6a57" }}
+                  >
+                    de Cero a
+                  </span>
+                  <span className="title-number mt-1 block text-[clamp(4rem,19vw,9rem)] leading-[0.82] tracking-[-0.035em] text-white sm:-mt-2 sm:tracking-[0.01em]">
+                    100
+                  </span>
                 </h1>
               </div>
 
-              <div className="w-full max-w-[760px] text-center lg:text-right">
+              <div className="hero-reveal hero-reveal-three w-full max-w-[760px] text-center lg:text-right">
                 <p className="text-sm font-medium text-white/82 min-[380px]:text-base sm:text-xl">
                   Impartida por: Mtro. Alfredo Cobos
                 </p>
@@ -252,10 +254,10 @@ export default function AcademiaContabilidadPage() {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col gap-3 rounded-[1.5rem] border border-fuchsia-300/25 bg-gradient-to-r from-[#ff5e7a]/12 via-fuchsia-500/12 to-violet-500/12 p-3 shadow-[0_18px_60px_rgba(216,92,255,0.16)] backdrop-blur sm:ml-auto sm:w-fit sm:flex-row sm:items-center sm:gap-4 sm:p-3 lg:justify-end">
+            <div className="hero-reveal hero-reveal-four mt-6 flex flex-col gap-3 rounded-[1.5rem] border border-fuchsia-300/25 bg-gradient-to-r from-[#ff5e7a]/12 via-fuchsia-500/12 to-violet-500/12 p-3 shadow-[0_18px_60px_rgba(216,92,255,0.16)] backdrop-blur sm:ml-auto sm:w-fit sm:flex-row sm:items-center sm:gap-4 sm:p-3 lg:justify-end">
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="inline-flex min-h-16 w-full items-center justify-center rounded-2xl bg-gradient-to-r from-[#ff5e7a] via-[#d85cff] to-[#8b5cf6] px-4 py-4 text-center text-sm font-black uppercase leading-tight tracking-tight text-white shadow-[0_18px_55px_rgba(216,92,255,0.38)] ring-2 ring-white/25 transition hover:scale-[1.01] hover:brightness-110 active:scale-[0.98] min-[380px]:px-6 min-[380px]:text-base sm:w-auto sm:px-9 sm:py-5 sm:text-lg"
+                className="premium-cta inline-flex min-h-16 w-full items-center justify-center rounded-2xl bg-gradient-to-r from-[#ff5e7a] via-[#d85cff] to-[#8b5cf6] px-4 py-4 text-center text-sm font-black uppercase leading-tight tracking-tight text-white shadow-[0_18px_55px_rgba(216,92,255,0.38)] ring-2 ring-white/25 transition hover:scale-[1.01] hover:brightness-110 active:scale-[0.98] min-[380px]:px-6 min-[380px]:text-base sm:w-auto sm:px-9 sm:py-5 sm:text-lg"
               >
                 Quiero registrarme gratis
               </button>
@@ -340,6 +342,99 @@ export default function AcademiaContabilidadPage() {
         )}
 
         <style jsx global>{`
+          @keyframes academiaReveal {
+            from {
+              opacity: 0;
+              transform: translate3d(0, 24px, 0);
+            }
+            to {
+              opacity: 1;
+              transform: translate3d(0, 0, 0);
+            }
+          }
+
+          @keyframes academiaAurora {
+            from { transform: scale(1) translate3d(0, 0, 0); }
+            to { transform: scale(1.07) translate3d(-1.5%, 1%, 0); }
+          }
+
+          @keyframes academiaFloat {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(0, -12px, 0); }
+          }
+
+          @keyframes academiaOrbit {
+            to { transform: rotate(360deg); }
+          }
+
+          @keyframes academiaSweep {
+            0%, 18% { transform: translateX(-135%) skewX(-18deg); }
+            42%, 100% { transform: translateX(175%) skewX(-18deg); }
+          }
+
+          @keyframes academiaNumberGlow {
+            0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 106, 87, 0)); }
+            50% { filter: drop-shadow(0 0 22px rgba(255, 106, 87, 0.22)); }
+          }
+
+          .hero-aurora { animation: academiaAurora 16s ease-in-out infinite alternate; }
+          .hero-portrait { animation: academiaFloat 7s ease-in-out 1s infinite; }
+          .hero-orbit { animation: academiaOrbit 36s linear infinite; }
+          .hero-orbit-reverse { animation: academiaOrbit 28s linear infinite reverse; }
+          .hero-reveal { animation: academiaReveal 780ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+          .hero-reveal-one { animation-delay: 100ms; }
+          .hero-reveal-two { animation-delay: 220ms; }
+          .hero-reveal-three { animation-delay: 380ms; }
+          .hero-reveal-four { animation-delay: 510ms; }
+
+          .premium-title {
+            position: relative;
+            isolation: isolate;
+          }
+
+          .premium-title::before {
+            position: absolute;
+            z-index: -1;
+            top: 19%;
+            right: 4%;
+            width: min(72%, 620px);
+            height: 68%;
+            border-radius: 999px;
+            background: radial-gradient(ellipse, rgba(255, 106, 87, 0.18), transparent 69%);
+            content: "";
+            filter: blur(13px);
+          }
+
+          .title-kicker { text-shadow: 0 3px 24px rgba(255, 255, 255, 0.14); }
+          .title-outline { text-shadow: 0 0 28px rgba(255, 106, 87, 0.12); }
+          .title-number { animation: academiaNumberGlow 4.4s ease-in-out 1.2s infinite; }
+
+          .premium-cta {
+            position: relative;
+            overflow: hidden;
+          }
+
+          .premium-cta::after {
+            position: absolute;
+            inset: -30% auto -30% -18%;
+            width: 18%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+            content: "";
+            animation: academiaSweep 4.8s ease-in-out 1.6s infinite;
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+            .hero-aurora,
+            .hero-portrait,
+            .hero-orbit,
+            .hero-orbit-reverse,
+            .hero-reveal,
+            .title-number,
+            .premium-cta::after {
+              animation: none !important;
+            }
+          }
+
           .${FORM_CLASS}, .${FORM_CLASS} form {
             width: 100% !important;
             max-width: 430px !important;
@@ -472,7 +567,7 @@ export default function AcademiaContabilidadPage() {
           /*
            * ActiveCampaign injects ID-based rules after this page renders.
            * The repeated wrapper plus :is() keeps these overrides scoped to
-           * form 347 while giving them enough specificity to win safely.
+           * this ActiveCampaign form while giving them enough specificity to win safely.
            */
           .${FORM_CLASS}.${FORM_CLASS}
             :is(#cefin-academia-form, form[id^="_form_"]) {
