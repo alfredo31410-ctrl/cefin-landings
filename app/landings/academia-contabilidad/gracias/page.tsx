@@ -213,8 +213,9 @@ export default function GraciasAcademiaContabilidadPage() {
                 </p>
               </div>
 
-              <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
-                <div className="rounded-2xl border border-white/10 bg-black/20 px-5 py-4">
+              <div className="mt-6 flex flex-col">
+                <div className="order-2 mt-6 flex flex-col gap-4 sm:order-1 sm:mt-0 sm:flex-row sm:flex-wrap">
+                  <div className="rounded-2xl border border-white/10 bg-black/20 px-5 py-4">
                   <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/45">
                     Fecha
                   </p>
@@ -222,9 +223,9 @@ export default function GraciasAcademiaContabilidadPage() {
                   <p className="mt-1 text-lg font-black text-white min-[380px]:text-xl">
                     Martes 15 de diciembre
                   </p>
-                </div>
+                  </div>
 
-                <div className="rounded-2xl border border-white/10 bg-black/20 px-5 py-4">
+                  <div className="rounded-2xl border border-white/10 bg-black/20 px-5 py-4">
                   <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/45">
                     Hora
                   </p>
@@ -232,10 +233,10 @@ export default function GraciasAcademiaContabilidadPage() {
                   <p className="mt-1 text-lg font-black text-white min-[380px]:text-xl">
                     11:00 a. m. (CDMX)
                   </p>
+                  </div>
                 </div>
-              </div>
 
-              <div className="mt-6">
+                <div className="order-1 sm:order-2 sm:mt-6">
                 {registrationStatus === "valid" ? (
                   <button
                     type="button"
@@ -263,6 +264,7 @@ export default function GraciasAcademiaContabilidadPage() {
                       ? "No pudimos asignarte un grupo. Intenta de nuevo en unos segundos."
                       : "Sin este paso podrías perder el acceso y los recordatorios."}
                 </p>
+                </div>
               </div>
             </div>
           </div>
