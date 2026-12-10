@@ -14,10 +14,6 @@ import {
   type AcademiaRegistrationSession,
 } from "@/lib/academia-contabilidad-tracking-session";
 
-// Redirección exclusiva al grupo 2 de WhatsApp.
-const WHATSAPP_URL =
-  "https://chat.whatsapp.com/IaL8BVi7xby8HVmXKFUQes?s=cl&p=a&iam=2";
-
 const HERO_IMAGE_URL =
   "https://cefin-landings-z9uk.vercel.app/academia-contabilidad/alfredo.png";
 
@@ -28,6 +24,7 @@ export default function GraciasAcademiaContabilidadPage() {
   const [registrationStatus, setRegistrationStatus] = useState<
     "checking" | "valid" | "invalid"
   >("checking");
+  const [groupAccessError, setGroupAccessError] = useState(false);
 
   useEffect(() => {
     document.title = "Registro completado | Academia Contabilidad | CEFIN";
@@ -76,13 +73,12 @@ export default function GraciasAcademiaContabilidadPage() {
     };
   }, []);
 
-  const handleWhatsAppClick = (
-    event: MouseEvent<HTMLAnchorElement>,
-  ) => {
+  const handleWhatsAppClick = async (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
 
     if (isRedirectingRef.current) return;
     isRedirectingRef.current = true;
+    setGroupAccessError(false);
 
     const session = sessionRef.current;
 
@@ -110,8 +106,22 @@ export default function GraciasAcademiaContabilidadPage() {
       }
     }
 
-    // Redirección directa al grupo 2, sin distribución automática.
-    window.location.assign(WHATSAPP_URL);
+    try {
+      const response = await fetch(
+        "/landings/academia-contabilidad/api/whatsapp",
+        { method: "POST", cache: "no-store" },
+      );
+      const payload = (await response.json()) as { url?: string };
+
+      if (!response.ok || !payload.url) {
+        throw new Error("Unable to assign a WhatsApp group.");
+      }
+
+      window.location.assign(payload.url);
+    } catch {
+      isRedirectingRef.current = false;
+      setGroupAccessError(true);
+    }
   };
 
   return (
@@ -224,13 +234,13 @@ export default function GraciasAcademiaContabilidadPage() {
 
               <div className="mt-6">
                 {registrationStatus === "valid" ? (
-                  <a
-                    href={WHATSAPP_URL}
+                  <button
+                    type="button"
                     onClick={handleWhatsAppClick}
                     className="inline-flex min-h-16 w-full items-center justify-center rounded-[1.2rem] bg-[#25D366] px-4 py-4 text-center text-sm font-black uppercase leading-tight tracking-tight text-[#062c15] shadow-[0_22px_60px_rgba(37,211,102,0.35)] transition hover:scale-[1.01] active:scale-[0.98] min-[380px]:px-6 min-[380px]:text-base sm:w-auto sm:min-w-[360px] sm:py-5 sm:text-lg"
                   >
                     Entrar al grupo de WhatsApp
-                  </a>
+                  </button>
                 ) : (
                   <button
                     type="button"
@@ -246,7 +256,9 @@ export default function GraciasAcademiaContabilidadPage() {
                 <p className="mt-3 text-sm font-semibold text-white/55">
                   {registrationStatus === "invalid"
                     ? "Vuelve a la landing y completa el formulario para acceder al grupo."
-                    : "Sin este paso podrías perder el acceso y los recordatorios."}
+                    : groupAccessError
+                      ? "No pudimos asignarte un grupo. Intenta de nuevo en unos segundos."
+                      : "Sin este paso podrías perder el acceso y los recordatorios."}
                 </p>
               </div>
             </div>

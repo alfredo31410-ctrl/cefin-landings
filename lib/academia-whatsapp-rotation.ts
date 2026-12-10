@@ -1,7 +1,15 @@
 import { Redis } from "@upstash/redis";
 import { WHATSAPP_GROUPS } from "@/lib/academia-whatsapp-groups";
 
-export const WHATSAPP_CLICKS_PER_GROUP = 800;
+const configuredClicksPerGroup = Number(
+  process.env.WHATSAPP_CLICKS_PER_GROUP ?? "800",
+);
+
+export const WHATSAPP_CLICKS_PER_GROUP =
+  Number.isInteger(configuredClicksPerGroup) && configuredClicksPerGroup > 0
+    ? configuredClicksPerGroup
+    : 800;
+const INITIAL_GROUP_INDEX = 2;
 
 // Vercel sets VERCEL_ENV to production, preview, or development. This keeps
 // preview/local validation completely isolated from production click counts.
@@ -14,9 +22,11 @@ const TOTAL_CLICKS_KEY = `${KEY_PREFIX}:total-clicks`;
 
 function getRedis() {
   const url =
+    process.env.KV_REST_API_URL ??
     process.env.UPSTASH_REDIS_REST_URL ??
     process.env.UPSTASH_REDIS_REST_KV_REST_API_URL;
   const token =
+    process.env.KV_REST_API_TOKEN ??
     process.env.UPSTASH_REDIS_REST_TOKEN ??
     process.env.UPSTASH_REDIS_REST_KV_REST_API_TOKEN;
 
@@ -34,7 +44,7 @@ export async function recordWhatsAppClick() {
   const script = redis.createScript<RotationScriptResult>(`
     local activeGroup = tonumber(redis.call("GET", KEYS[1]))
     if not activeGroup then
-      activeGroup = 0
+      activeGroup = tonumber(ARGV[3])
       redis.call("SET", KEYS[1], activeGroup)
     end
 
@@ -56,7 +66,11 @@ export async function recordWhatsAppClick() {
 
   const [groupIndex, clickCount, nextGroupIndex, rotated] = await script.eval(
     [ACTIVE_GROUP_KEY, CYCLE_COUNT_PREFIX, GROUP_TOTAL_PREFIX, TOTAL_CLICKS_KEY],
-    [String(WHATSAPP_GROUPS.length), String(WHATSAPP_CLICKS_PER_GROUP)],
+    [
+      String(WHATSAPP_GROUPS.length),
+      String(WHATSAPP_CLICKS_PER_GROUP),
+      String(INITIAL_GROUP_INDEX),
+    ],
   );
 
   return {
