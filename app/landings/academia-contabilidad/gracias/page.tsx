@@ -13,9 +13,11 @@ import {
   persistAcademiaRegistrationSession,
   type AcademiaRegistrationSession,
 } from "@/lib/academia-contabilidad-tracking-session";
+import { WHATSAPP_GROUPS } from "@/lib/academia-whatsapp-groups";
 
 const HERO_IMAGE_URL =
   "https://cefin-landings-z9uk.vercel.app/academia-contabilidad/alfredo.png";
+const FALLBACK_WHATSAPP_URL = WHATSAPP_GROUPS[2].url;
 
 export default function GraciasAcademiaContabilidadPage() {
   const sessionRef = useRef<AcademiaRegistrationSession | null>(null);
@@ -119,8 +121,9 @@ export default function GraciasAcademiaContabilidadPage() {
 
       window.location.assign(payload.url);
     } catch {
-      isRedirectingRef.current = false;
-      setGroupAccessError(true);
+      // Do not block a registration if the assignment service is temporarily
+      // unavailable. The fallback preserves access while Redis recovers.
+      window.location.assign(FALLBACK_WHATSAPP_URL);
     }
   };
 

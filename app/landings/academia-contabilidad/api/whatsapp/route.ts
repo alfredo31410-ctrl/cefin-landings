@@ -5,7 +5,13 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
-  if (origin !== new URL(request.url).origin) {
+  const allowedOrigins = new Set([
+    new URL(request.url).origin,
+    "https://cefin.mx",
+    "https://www.cefin.mx",
+  ]);
+
+  if (!origin || !allowedOrigins.has(origin)) {
     return NextResponse.json({ error: "Origen no permitido." }, { status: 403 });
   }
 
