@@ -13,24 +13,30 @@ import {
   persistAcademiaRegistrationSession,
   type AcademiaRegistrationSession,
 } from "@/lib/academia-contabilidad-tracking-session";
-import { WHATSAPP_GROUPS } from "@/lib/academia-whatsapp-groups";
 
-const WHATSAPP_URL = WHATSAPP_GROUPS[0].url;
+// Redirección exclusiva al grupo 2 de WhatsApp.
+const WHATSAPP_URL =
+  "https://chat.whatsapp.com/IaL8BVi7xby8HVmXKFUQes?s=cl&p=a&iam=2";
+
 const HERO_IMAGE_URL =
   "https://cefin-landings-z9uk.vercel.app/academia-contabilidad/alfredo.png";
 
 export default function GraciasAcademiaContabilidadPage() {
   const sessionRef = useRef<AcademiaRegistrationSession | null>(null);
   const isRedirectingRef = useRef(false);
+
   const [registrationStatus, setRegistrationStatus] = useState<
     "checking" | "valid" | "invalid"
   >("checking");
 
   useEffect(() => {
     document.title = "Registro completado | Academia Contabilidad | CEFIN";
+
     const session = getAcademiaRegistrationSession();
     sessionRef.current = session;
+
     let isActive = true;
+
     queueMicrotask(() => {
       if (isActive) setRegistrationStatus(session ? "valid" : "invalid");
     });
@@ -43,12 +49,12 @@ export default function GraciasAcademiaContabilidadPage() {
 
     if (!session.registrationTracked) {
       initializeMetaPixel();
+
       if (typeof window.fbq === "function") {
         session.registrationTracked = true;
         persistAcademiaRegistrationSession(session);
-        // Solo se dispara después de una redirección válida desde el formulario.
-        // `registrationTracked` y este eventID estable evitan duplicados por
-        // recargas, navegación atrás/adelante o la reejecución de React.
+
+        // Evento Lead con prevención de duplicados.
         window.fbq(
           "track",
           "Lead",
@@ -70,19 +76,24 @@ export default function GraciasAcademiaContabilidadPage() {
     };
   }, []);
 
-  const handleWhatsAppClick = async (
+  const handleWhatsAppClick = (
     event: MouseEvent<HTMLAnchorElement>,
   ) => {
     event.preventDefault();
+
     if (isRedirectingRef.current) return;
     isRedirectingRef.current = true;
 
     const session = sessionRef.current;
+
     if (session && !session.contactTracked) {
       initializeMetaPixel();
+
       if (typeof window.fbq === "function") {
         session.contactTracked = true;
         persistAcademiaRegistrationSession(session);
+
+        // Evento Contact con prevención de duplicados.
         window.fbq(
           "track",
           "Contact",
@@ -99,16 +110,8 @@ export default function GraciasAcademiaContabilidadPage() {
       }
     }
 
-    try {
-      const response = await fetch(
-        "/landings/academia-contabilidad/api/whatsapp",
-        { method: "POST", cache: "no-store" },
-      );
-      const payload = (await response.json()) as { url?: string };
-      window.location.assign(response.ok && payload.url ? payload.url : WHATSAPP_URL);
-    } catch {
-      window.location.assign(WHATSAPP_URL);
-    }
+    // Redirección directa al grupo 2, sin distribución automática.
+    window.location.assign(WHATSAPP_URL);
   };
 
   return (
@@ -187,9 +190,11 @@ export default function GraciasAcademiaContabilidadPage() {
                   <span>Registro casi listo</span>
                   <span>80%</span>
                 </div>
+
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                   <div className="h-full w-4/5 rounded-full bg-[#25D366]" />
                 </div>
+
                 <p className="mt-3 text-sm font-bold text-white">
                   El último 20% es entrar al grupo de WhatsApp.
                 </p>
@@ -200,6 +205,7 @@ export default function GraciasAcademiaContabilidadPage() {
                   <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/45">
                     Fecha
                   </p>
+
                   <p className="mt-1 text-lg font-black text-white min-[380px]:text-xl">
                     Martes 15 de diciembre
                   </p>
@@ -209,6 +215,7 @@ export default function GraciasAcademiaContabilidadPage() {
                   <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/45">
                     Hora
                   </p>
+
                   <p className="mt-1 text-lg font-black text-white min-[380px]:text-xl">
                     11:00 a. m. (CDMX)
                   </p>
