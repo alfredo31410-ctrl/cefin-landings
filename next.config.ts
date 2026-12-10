@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 
-const isProd = process.env.NODE_ENV === "production";
+const isProductionDeployment = process.env.VERCEL_ENV === "production";
 
 const nextConfig: NextConfig = {
-  assetPrefix: isProd ? "https://cefin-landings-z9uk.vercel.app" : "",
+  assetPrefix: isProductionDeployment
+    ? "https://cefin-landings-z9uk.vercel.app"
+    : "",
   async redirects() {
     return [
       {
