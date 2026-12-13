@@ -13,11 +13,13 @@ import {
   persistAcademiaRegistrationSession,
   type AcademiaRegistrationSession,
 } from "@/lib/academia-contabilidad-tracking-session";
-import { WHATSAPP_GROUPS } from "@/lib/academia-whatsapp-groups";
 
 const HERO_IMAGE_URL =
   "https://cefin-landings-z9uk.vercel.app/academia-contabilidad/alfredo.png";
-const FALLBACK_WHATSAPP_URL = WHATSAPP_GROUPS[2].url;
+
+// Redirección exclusiva al grupo 2 de WhatsApp.
+const WHATSAPP_URL =
+  "https://chat.whatsapp.com/IaL8BVi7xby8HVmXKFUQes?s=cl&p=a&iam=2";
 
 export default function GraciasAcademiaContabilidadPage() {
   const sessionRef = useRef<AcademiaRegistrationSession | null>(null);
@@ -26,7 +28,6 @@ export default function GraciasAcademiaContabilidadPage() {
   const [registrationStatus, setRegistrationStatus] = useState<
     "checking" | "valid" | "invalid"
   >("checking");
-  const [groupAccessError, setGroupAccessError] = useState(false);
 
   useEffect(() => {
     document.title = "Registro completado | Academia Contabilidad | CEFIN";
@@ -75,12 +76,13 @@ export default function GraciasAcademiaContabilidadPage() {
     };
   }, []);
 
-  const handleWhatsAppClick = async (event: MouseEvent<HTMLButtonElement>) => {
+  const handleWhatsAppClick = (
+    event: MouseEvent<HTMLButtonElement>,
+  ) => {
     event.preventDefault();
 
     if (isRedirectingRef.current) return;
     isRedirectingRef.current = true;
-    setGroupAccessError(false);
 
     const session = sessionRef.current;
 
@@ -108,23 +110,8 @@ export default function GraciasAcademiaContabilidadPage() {
       }
     }
 
-    try {
-      const response = await fetch(
-        "/landings/academia-contabilidad/api/whatsapp",
-        { method: "POST", cache: "no-store" },
-      );
-      const payload = (await response.json()) as { url?: string };
-
-      if (!response.ok || !payload.url) {
-        throw new Error("Unable to assign a WhatsApp group.");
-      }
-
-      window.location.assign(payload.url);
-    } catch {
-      // Do not block a registration if the assignment service is temporarily
-      // unavailable. The fallback preserves access while Redis recovers.
-      window.location.assign(FALLBACK_WHATSAPP_URL);
-    }
+    // Redirección directa y exclusiva al grupo 2.
+    window.location.assign(WHATSAPP_URL);
   };
 
   return (
@@ -216,54 +203,52 @@ export default function GraciasAcademiaContabilidadPage() {
               <div className="mt-6 flex flex-col">
                 <div className="order-2 mt-6 flex flex-col gap-4 sm:order-1 sm:mt-0 sm:flex-row sm:flex-wrap">
                   <div className="rounded-2xl border border-white/10 bg-black/20 px-5 py-4">
-                  <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/45">
-                    Fecha
-                  </p>
+                    <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/45">
+                      Fecha
+                    </p>
 
-                  <p className="mt-1 text-lg font-black text-white min-[380px]:text-xl">
-                    Martes 15 de diciembre
-                  </p>
+                    <p className="mt-1 text-lg font-black text-white min-[380px]:text-xl">
+                      Martes 15 de diciembre
+                    </p>
                   </div>
 
                   <div className="rounded-2xl border border-white/10 bg-black/20 px-5 py-4">
-                  <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/45">
-                    Hora
-                  </p>
+                    <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/45">
+                      Hora
+                    </p>
 
-                  <p className="mt-1 text-lg font-black text-white min-[380px]:text-xl">
-                    11:00 a. m. (CDMX)
-                  </p>
+                    <p className="mt-1 text-lg font-black text-white min-[380px]:text-xl">
+                      11:00 a. m. (CDMX)
+                    </p>
                   </div>
                 </div>
 
                 <div className="order-1 sm:order-2 sm:mt-6">
-                {registrationStatus === "valid" ? (
-                  <button
-                    type="button"
-                    onClick={handleWhatsAppClick}
-                    className="inline-flex min-h-16 w-full items-center justify-center rounded-[1.2rem] bg-[#25D366] px-4 py-4 text-center text-sm font-black uppercase leading-tight tracking-tight text-[#062c15] shadow-[0_22px_60px_rgba(37,211,102,0.35)] transition hover:scale-[1.01] active:scale-[0.98] min-[380px]:px-6 min-[380px]:text-base sm:w-auto sm:min-w-[360px] sm:py-5 sm:text-lg"
-                  >
-                    Entrar al grupo de WhatsApp
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled
-                    className="inline-flex min-h-16 w-full cursor-not-allowed items-center justify-center rounded-[1.2rem] bg-slate-500 px-4 py-4 text-center text-sm font-black uppercase leading-tight tracking-tight text-white/75 opacity-70 min-[380px]:px-6 min-[380px]:text-base sm:w-auto sm:min-w-[360px] sm:py-5 sm:text-lg"
-                  >
-                    {registrationStatus === "checking"
-                      ? "Comprobando registro…"
-                      : "Registro no comprobado"}
-                  </button>
-                )}
+                  {registrationStatus === "valid" ? (
+                    <button
+                      type="button"
+                      onClick={handleWhatsAppClick}
+                      className="inline-flex min-h-16 w-full items-center justify-center rounded-[1.2rem] bg-[#25D366] px-4 py-4 text-center text-sm font-black uppercase leading-tight tracking-tight text-[#062c15] shadow-[0_22px_60px_rgba(37,211,102,0.35)] transition hover:scale-[1.01] active:scale-[0.98] min-[380px]:px-6 min-[380px]:text-base sm:w-auto sm:min-w-[360px] sm:py-5 sm:text-lg"
+                    >
+                      Entrar al grupo de WhatsApp
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      className="inline-flex min-h-16 w-full cursor-not-allowed items-center justify-center rounded-[1.2rem] bg-slate-500 px-4 py-4 text-center text-sm font-black uppercase leading-tight tracking-tight text-white/75 opacity-70 min-[380px]:px-6 min-[380px]:text-base sm:w-auto sm:min-w-[360px] sm:py-5 sm:text-lg"
+                    >
+                      {registrationStatus === "checking"
+                        ? "Comprobando registro…"
+                        : "Registro no comprobado"}
+                    </button>
+                  )}
 
-                <p className="mt-3 text-sm font-semibold text-white/55">
-                  {registrationStatus === "invalid"
-                    ? "Vuelve a la landing y completa el formulario para acceder al grupo."
-                    : groupAccessError
-                      ? "No pudimos asignarte un grupo. Intenta de nuevo en unos segundos."
+                  <p className="mt-3 text-sm font-semibold text-white/55">
+                    {registrationStatus === "invalid"
+                      ? "Vuelve a la landing y completa el formulario para acceder al grupo."
                       : "Sin este paso podrías perder el acceso y los recordatorios."}
-                </p>
+                  </p>
                 </div>
               </div>
             </div>
