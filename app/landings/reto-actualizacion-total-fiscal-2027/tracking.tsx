@@ -1,7 +1,12 @@
 "use client";
 
+import Script from "next/script";
 import { useEffect } from "react";
-import { initializeMetaPixel, trackMetaEvent } from "@/lib/meta-pixel";
+import {
+  getMetaPixelNoscriptUrl,
+  getMetaPixelScript,
+  trackMetaEvent,
+} from "@/lib/meta-pixel";
 
 export const RETO_FORM_SUBMITTED_KEY = "cefin:reto-actualizacion-total-fiscal-2027:submitted";
 export const RETO_LEAD_SENT_KEY = "cefin:reto-actualizacion-total-fiscal-2027:lead-sent";
@@ -32,10 +37,6 @@ export function sendConfirmedLead() {
 
 export function RetoTracking() {
   useEffect(() => {
-    // We own these two events explicitly. Initializing without PageView avoids
-    // a second automatic PageView, and session storage protects against remounts.
-    initializeMetaPixel(undefined, { trackPageView: false });
-
     if (landingEventsSentInMemory) return;
 
     try {
@@ -50,5 +51,25 @@ export function RetoTracking() {
     trackMetaEvent("ViewContent", payload);
   }, []);
 
-  return null;
+  return (
+    <>
+      <Script
+        id="meta-pixel-reto-actualizacion-total-fiscal-2027"
+        strategy="afterInteractive"
+        dangerouslySetInnerHTML={{
+          __html: getMetaPixelScript(undefined, { trackPageView: false }),
+        }}
+      />
+      <noscript>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={getMetaPixelNoscriptUrl()}
+          height="1"
+          width="1"
+          style={{ display: "none" }}
+          alt=""
+        />
+      </noscript>
+    </>
+  );
 }

@@ -26,13 +26,36 @@ export function LeadForm() {
       if (!(form instanceof HTMLFormElement) || !form.closest(`.${FORM_CLASS}`) || !form.checkValidity()) return;
       try { window.sessionStorage.setItem(RETO_FORM_SUBMITTED_KEY, "true"); } catch { /* storage is optional */ }
     };
-    const originalThankYou = window._show_thank_you;
-    window._show_thank_you = (...args) => {
-      originalThankYou?.(...args);
-      if (args[0] === String(FORM_ID)) {
-        sendConfirmedLead();
-        router.replace("/landings/reto-actualizacion-total-fiscal-2027/gracias");
-      }
+    let confirmed = false;
+    const confirmSuccessfulRegistration = (id: unknown) => {
+      if (confirmed || id !== String(FORM_ID)) return;
+      confirmed = true;
+      sendConfirmedLead();
+      router.replace("/landings/reto-actualizacion-total-fiscal-2027/gracias");
+    };
+
+    const activeCampaignWindow = window as Window & {
+      _form_callback?: (...args: unknown[]) => void;
+      _show_thank_you?: (...args: unknown[]) => void;
+    };
+    const previousCallback = activeCampaignWindow._form_callback;
+    activeCampaignWindow._form_callback = (...args) => {
+      previousCallback?.(...args);
+      confirmSuccessfulRegistration(args[0]);
+    };
+
+    let originalThankYou: ((...args: unknown[]) => void) | undefined;
+    let wrappedThankYou: ((...args: unknown[]) => void) | undefined;
+    const installThankYouBridge = () => {
+      const currentThankYou = activeCampaignWindow._show_thank_you;
+      if (!currentThankYou || currentThankYou === wrappedThankYou) return;
+
+      originalThankYou = currentThankYou;
+      wrappedThankYou = (...args) => {
+        originalThankYou?.(...args);
+        confirmSuccessfulRegistration(args[0]);
+      };
+      activeCampaignWindow._show_thank_you = wrappedThankYou;
     };
 
     document.getElementById(SCRIPT_ID)?.remove();
@@ -42,13 +65,23 @@ export function LeadForm() {
     script.async = true;
     script.charset = "utf-8";
     script.addEventListener("error", () => setFailed(true), { once: true });
+    script.addEventListener("load", installThankYouBridge, { once: true });
     mount.addEventListener("submit", markSubmitted, true);
     document.body.appendChild(script);
 
+    const observer = new MutationObserver(installThankYouBridge);
+    observer.observe(mount, { childList: true, subtree: true });
+
     return () => {
+      observer.disconnect();
       mount.removeEventListener("submit", markSubmitted, true);
       script.remove();
-      if (window._show_thank_you !== originalThankYou) window._show_thank_you = originalThankYou;
+      if (activeCampaignWindow._form_callback !== previousCallback) {
+        activeCampaignWindow._form_callback = previousCallback;
+      }
+      if (wrappedThankYou && activeCampaignWindow._show_thank_you === wrappedThankYou) {
+        activeCampaignWindow._show_thank_you = originalThankYou;
+      }
     };
   }, [router]);
 

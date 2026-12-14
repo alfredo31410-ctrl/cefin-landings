@@ -25,6 +25,6 @@ export const RETO_WHATSAPP_GROUPS = [
   },
   {
     name: "Reto de Actualización Fiscal Total 2027 - Grupo 5",
-    url: "https://chat.whatsapp.com/EBTqzzLywpZDf1z8oEVP07",
+    url: "https://chat.whatsapp.com/Ho37rswyzBbFyWDlAOSkhq",
   },
 ] as const satisfies readonly WhatsAppGroup[];
