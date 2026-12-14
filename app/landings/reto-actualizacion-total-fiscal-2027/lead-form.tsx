@@ -25,10 +25,14 @@ export function LeadForm() {
       const form = event.target;
       if (!(form instanceof HTMLFormElement) || !form.closest(`.${FORM_CLASS}`) || !form.checkValidity()) return;
       try { window.sessionStorage.setItem(RETO_FORM_SUBMITTED_KEY, "true"); } catch { /* storage is optional */ }
+      // ActiveCampaign may navigate straight to the configured thank-you URL
+      // before its browser callback is available. Preserve the valid submit so
+      // the thank-you page can send the single Lead conversion there.
+      preserveConfirmedLead();
     };
     let confirmed = false;
     const confirmSuccessfulRegistration = (id: unknown) => {
-      if (confirmed || id !== String(FORM_ID)) return;
+      if (confirmed || String(id) !== String(FORM_ID)) return;
       confirmed = true;
       preserveConfirmedLead();
       router.replace("/landings/reto-actualizacion-total-fiscal-2027/gracias");
