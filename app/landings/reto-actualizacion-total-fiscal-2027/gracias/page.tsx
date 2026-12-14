@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "../reto.module.css";
 import { WhatsAppRedirect } from "./whatsapp-redirect";
+import { RetoThanksTracking } from "./thanks-tracking";
 
 export const metadata: Metadata = {
   title: "Registro confirmado | Reto de Actualización Fiscal Total 2027 | CEFIN",
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 export default function RetoGraciasPage() {
   return (
     <main className={styles.thanksPage}>
+      <RetoThanksTracking />
       <header className={styles.thanksHeader}>
         <Link href="/landings/reto-actualizacion-total-fiscal-2027" className={styles.logo} aria-label="Volver a CEFIN">
           CEFIN<span>®</span>

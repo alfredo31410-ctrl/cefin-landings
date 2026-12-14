@@ -9,30 +9,29 @@ import {
 } from "@/lib/meta-pixel";
 
 export const RETO_FORM_SUBMITTED_KEY = "cefin:reto-actualizacion-total-fiscal-2027:submitted";
-export const RETO_LEAD_SENT_KEY = "cefin:reto-actualizacion-total-fiscal-2027:lead-sent";
+export const RETO_LEAD_PENDING_KEY = "cefin:reto-actualizacion-total-fiscal-2027:lead-pending";
 const RETO_LANDING_VIEW_SENT_KEY = "cefin:reto-actualizacion-total-fiscal-2027:landing-view-sent";
-let leadSentInMemory = false;
 let landingEventsSentInMemory = false;
 
-const payload = {
+export const retoTrackingPayload = {
   content_name: "Reto de Actualización Fiscal Total 2027",
   content_category: "Reto gratuito en vivo",
   value: 0,
   currency: "MXN",
 };
 
-export function sendConfirmedLead() {
-  if (leadSentInMemory) return;
-
+export function preserveConfirmedLead() {
+  const eventId = typeof crypto.randomUUID === "function"
+    ? `reto-431-${crypto.randomUUID()}`
+    : `reto-431-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   try {
-    if (window.sessionStorage.getItem(RETO_LEAD_SENT_KEY) === "true") return;
-    window.sessionStorage.setItem(RETO_LEAD_SENT_KEY, "true");
+    window.sessionStorage.setItem(
+      RETO_LEAD_PENDING_KEY,
+      JSON.stringify({ eventId, createdAt: Date.now() }),
+    );
   } catch {
-    // The registration flow must work even when browser storage is unavailable.
+    // The redirect may continue even if a restricted browser cannot store proof.
   }
-
-  leadSentInMemory = true;
-  trackMetaEvent("Lead", payload);
 }
 
 export function RetoTracking() {
@@ -48,7 +47,7 @@ export function RetoTracking() {
 
     landingEventsSentInMemory = true;
     trackMetaEvent("PageView");
-    trackMetaEvent("ViewContent", payload);
+    trackMetaEvent("ViewContent", retoTrackingPayload);
   }, []);
 
   return (

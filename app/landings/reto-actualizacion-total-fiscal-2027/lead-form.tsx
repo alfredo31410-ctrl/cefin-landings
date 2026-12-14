@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./reto.module.css";
-import { RETO_FORM_SUBMITTED_KEY, sendConfirmedLead } from "./tracking";
+import { RETO_FORM_SUBMITTED_KEY, preserveConfirmedLead } from "./tracking";
 
 const FORM_ID = 431;
 const FORM_CLASS = `_form_${FORM_ID}`;
@@ -30,7 +30,7 @@ export function LeadForm() {
     const confirmSuccessfulRegistration = (id: unknown) => {
       if (confirmed || id !== String(FORM_ID)) return;
       confirmed = true;
-      sendConfirmedLead();
+      preserveConfirmedLead();
       router.replace("/landings/reto-actualizacion-total-fiscal-2027/gracias");
     };
 
