@@ -17,9 +17,9 @@ import {
 const HERO_IMAGE_URL =
   "https://cefin-landings-z9uk.vercel.app/academia-contabilidad/alfredo.png";
 
-// Redirección exclusiva al grupo 3 de WhatsApp.
+// Redirección exclusiva al grupo 4 de WhatsApp.
 const WHATSAPP_URL =
-  "https://chat.whatsapp.com/KoD4l0DPiYECkigpz2AaqZ?s=cl&p=a&iam=2";
+  "https://chat.whatsapp.com/BLxy4ciRKpnB7ziRZA1bce";
 
 export default function GraciasAcademiaContabilidadPage() {
   const sessionRef = useRef<AcademiaRegistrationSession | null>(null);
