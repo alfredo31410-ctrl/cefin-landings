@@ -2,17 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { trackMetaCustomEvent } from "@/lib/meta-pixel";
 import styles from "./reto.module.css";
 import { RETO_FORM_SUBMITTED_KEY, preserveConfirmedLead } from "./tracking";
 
 const FORM_ID = 431;
 const FORM_CLASS = `_form_${FORM_ID}`;
 const SCRIPT_ID = `activecampaign-reto-fiscal-${FORM_ID}`;
+const FORM_START_SENT_KEY = "cefin:reto-actualizacion-total-fiscal-2027:form-start-sent";
 
 export function LeadForm() {
   const router = useRouter();
   const mountRef = useRef<HTMLDivElement>(null);
   const initializedRef = useRef(false);
+  const formStartTrackedRef = useRef(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -29,6 +32,25 @@ export function LeadForm() {
       // before its browser callback is available. Preserve the valid submit so
       // the thank-you page can send the single Lead conversion there.
       preserveConfirmedLead();
+    };
+
+    const trackFormStart = (event: FocusEvent) => {
+      if (formStartTrackedRef.current) return;
+      if (!(event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement)) return;
+
+      formStartTrackedRef.current = true;
+      try {
+        if (window.sessionStorage.getItem(FORM_START_SENT_KEY) === "true") return;
+        window.sessionStorage.setItem(FORM_START_SENT_KEY, "true");
+      } catch {
+        // The in-memory guard still prevents duplicates on this page view.
+      }
+
+      trackMetaCustomEvent("FormStart", {
+        content_name: "Reto de ActualizaciÃ³n Fiscal Total 2027",
+        content_category: "Reto gratuito en vivo",
+        form_id: FORM_ID,
+      });
     };
     let confirmed = false;
     const confirmSuccessfulRegistration = (id: unknown) => {
@@ -71,6 +93,7 @@ export function LeadForm() {
     script.addEventListener("error", () => setFailed(true), { once: true });
     script.addEventListener("load", installThankYouBridge, { once: true });
     mount.addEventListener("submit", markSubmitted, true);
+    mount.addEventListener("focusin", trackFormStart, true);
     document.body.appendChild(script);
 
     const observer = new MutationObserver(installThankYouBridge);
@@ -79,6 +102,7 @@ export function LeadForm() {
     return () => {
       observer.disconnect();
       mount.removeEventListener("submit", markSubmitted, true);
+      mount.removeEventListener("focusin", trackFormStart, true);
       script.remove();
       if (activeCampaignWindow._form_callback !== previousCallback) {
         activeCampaignWindow._form_callback = previousCallback;
