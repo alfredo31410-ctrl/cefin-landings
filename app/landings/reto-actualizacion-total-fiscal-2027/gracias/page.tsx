@@ -27,11 +27,11 @@ export default function RetoGraciasPage() {
           <p>
             Tus datos ya fueron recibidos, pero es <strong>necesario que entres a los grupos oficiales de WhatsApp</strong> para completar tu acceso al <strong>Reto de Actualización Fiscal Total 2027</strong>. Ahí recibirás los enlaces de las sesiones y todos los avisos importantes.
           </p>
+          <WhatsAppRedirect />
           <div className={styles.nextSteps}>
             <span>01</span><p><b>Formulario enviado</b>Tus datos ya quedaron registrados.</p>
             <span>02</span><p><b>Entra a los grupos de WhatsApp</b>Este paso es obligatorio para completar tu registro y recibir tu acceso al reto.</p>
           </div>
-          <WhatsAppRedirect />
         </div>
         <aside className={styles.thanksVisual} aria-hidden="true">
           <p>2027</p>
