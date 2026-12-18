@@ -8,7 +8,7 @@
 // grupo con el mismo rotador.
 //
 // Se enciende solo cuando la línea del agente esté conectada y CEFIN dé su OK.
-export const AGENTE_FLUXI_ACTIVO = false;
+export const AGENTE_FLUXI_ACTIVO = true;
 
 export const AGENTE_FLUXI_WHATSAPP_NUMBER = "19569488792";
 export const AGENTE_FLUXI_MENSAJE =
