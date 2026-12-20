@@ -13,8 +13,8 @@ const routeDirectory = new URL(
   import.meta.url,
 );
 
-test("keeps the Fluxi agent switch off until CEFIN approves it", () => {
-  assert.equal(AGENTE_FLUXI_ACTIVO, false);
+test("turns on the Fluxi agent switch once the line is tested", () => {
+  assert.equal(AGENTE_FLUXI_ACTIVO, true);
 });
 
 test("opens the agent WhatsApp with the registration message", () => {
