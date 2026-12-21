@@ -33,7 +33,7 @@ export default function GraciasRmfPage() {
       </section>
       <aside className="relative mx-auto w-full max-w-md self-end overflow-hidden rounded-t-[2rem] border border-white/15 bg-gradient-to-b from-[#176a6c] to-[#061d2a] px-6 pt-8">
         {/* eslint-disable-next-line @next/next/no-img-element -- Debe evitar assetPrefix externo en producción. */}
-        <img src="/alfredo-rmf.png" alt="Mtro. Alfredo Cobos" width={500} height={626} className="h-auto w-full object-contain object-bottom" />
+        <img src="https://cefin-landings-z9uk.vercel.app/alfredo-rmf.png" alt="Mtro. Alfredo Cobos" width={500} height={626} className="h-auto w-full object-contain object-bottom" />
       </aside>
     </div>
   </main>;
