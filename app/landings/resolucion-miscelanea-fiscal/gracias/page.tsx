@@ -33,7 +33,7 @@ export default function GraciasRmfPage() {
       </section>
       <aside className="relative mx-auto w-full max-w-md self-end overflow-hidden rounded-t-[2rem] border border-white/15 bg-gradient-to-b from-[#176a6c] to-[#061d2a] px-6 pt-8">
         {/* eslint-disable-next-line @next/next/no-img-element -- Debe evitar assetPrefix externo en producción. */}
-        <img src="/alfredo/DSC_5177-sin-fondo.webp" alt="Mtro. Alfredo Cobos" width={650} height={768} className="h-auto w-full object-contain object-bottom" />
+        <img src="/alfredo.png" alt="Mtro. Alfredo Cobos" width={638} height={628} className="h-auto w-full object-contain object-bottom" />
       </aside>
     </div>
   </main>;
