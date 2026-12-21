@@ -33,7 +33,7 @@ export default function GraciasRmfPage() {
         <div className="mt-7 rounded-2xl border border-white/10 bg-white/[.04] px-5 py-4 text-sm leading-relaxed text-white/65"><b className="text-white">Clase gratuita:</b> {campaign.date} · {campaign.time} · En línea y en vivo · Imparte: {campaign.instructor}</div>
       </section>
       <aside className="relative mx-auto w-full max-w-md self-end overflow-hidden rounded-t-[2rem] border border-white/15 bg-gradient-to-b from-[#176a6c] to-[#061d2a] px-6 pt-8">
-        <Image src="/alfredo/DSC_5177-sin-fondo.webp" alt="Mtro. Alfredo Cobos" width={650} height={768} sizes="34vw" priority className="h-auto w-full object-contain object-bottom" />
+        <Image src="/alfredo/DSC_5177-sin-fondo.webp" alt="Mtro. Alfredo Cobos" width={650} height={768} sizes="34vw" priority unoptimized className="h-auto w-full object-contain object-bottom" />
       </aside>
     </div>
   </main>;
