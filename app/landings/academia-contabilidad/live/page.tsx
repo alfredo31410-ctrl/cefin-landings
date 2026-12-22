@@ -101,8 +101,8 @@ const LIVE_PAGE_DATA = {
  * Ejemplo:
  * https://www.youtube.com/embed/TU_VIDEO_ID?autoplay=1&rel=0
  */
-const HOTMART_WEBINAR_URL =
-  "https://webinar.play.hotmart.com/MPq9YjvDqO?referer=club";
+const YOUTUBE_EMBED_URL =
+  "https://www.youtube.com/embed/zxcOKSl49cQ?autoplay=1&rel=0";
 
 /**
  * REGLAS DEL EVENTO
@@ -617,7 +617,7 @@ export default function AcademiaContabilidadLivePage() {
                     </button>
                   ) : (
                     <iframe
-                      src={HOTMART_WEBINAR_URL}
+                      src={YOUTUBE_EMBED_URL}
                       title="Live Academia de Contabilidad"
                       className="absolute inset-0 h-full w-full"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
