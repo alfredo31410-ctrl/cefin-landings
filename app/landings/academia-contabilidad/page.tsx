@@ -14,7 +14,7 @@ import {
   syncAcademiaAttributionFields,
 } from "@/lib/academia-contabilidad-tracking-session";
 
-const ACTIVE_CAMPAIGN_FORM_ID = 421;
+const ACTIVE_CAMPAIGN_FORM_ID = 437;
 const FORM_CLASS = `_form_${ACTIVE_CAMPAIGN_FORM_ID}`;
 const HERO_IMAGE_URL =
   "https://cefin-landings-z9uk.vercel.app/academia-contabilidad/alfredo.png";
