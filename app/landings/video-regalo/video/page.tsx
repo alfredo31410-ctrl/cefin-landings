@@ -12,7 +12,8 @@ import {
 const ACCESS_STORAGE_KEY = "cefin:video-regalo:access";
 const CONVERSION_STORAGE_KEY = "cefin:video-regalo:conversion-tracked";
 const LANDING_PATH = "/landings/video-regalo";
-const YOUTUBE_EMBED_URL = "https://www.youtube.com/embed/5NY03ZN77eE?rel=0";
+const YOUTUBE_EMBED_URL =
+  "https://www.youtube.com/embed/zxcOKSl49cQ?autoplay=1&rel=0";
 
 export default function VideoDesbloqueadoPage() {
   const router = useRouter();
