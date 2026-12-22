@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { campaign } from "../config";
-import { trackRegistration } from "../tracking";
+import { consumeRegistrationAttempt, preserveRegistrationAttempt, trackConfirmedLead } from "../tracking";
 
 type Status = "loading" | "ready" | "error";
 
@@ -42,7 +42,7 @@ export function ActiveCampaignForm() {
       const content = form?.querySelector<HTMLElement>("._form-content");
       if (!thankYou?.textContent?.trim() || thankYou.style.display !== "block" || content?.style.display !== "none") return;
       confirmedRef.current = true;
-      trackRegistration();
+      trackConfirmedLead((consumeRegistrationAttempt() ?? preserveRegistrationAttempt()).eventId);
       router.replace("/landings/resolucion-miscelanea-fiscal/gracias");
     };
     const captureExternalInstance = () => {
@@ -53,7 +53,11 @@ export function ActiveCampaignForm() {
     };
     const observer = new MutationObserver(() => {
       const form = host.querySelector<HTMLFormElement>(`form._form_${formId}`);
-      if (form) { setStatus("ready"); observer.observe(form, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] }); }
+      if (form) {
+        setStatus("ready");
+        form.addEventListener("submit", preserveRegistrationAttempt, { capture: true, once: true });
+        observer.observe(form, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+      }
       confirmSuccess();
     });
     const bodyObserver = new MutationObserver(() => captureExternalInstance());

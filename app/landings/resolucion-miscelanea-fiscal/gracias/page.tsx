@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { campaign } from "../config";
 import { CampaignTracking } from "../tracking";
+import { RMF_2027_WHATSAPP_GROUPS } from "../whatsapp-groups";
+import { WhatsAppRedirect } from "./whatsapp-redirect";
 
 export const metadata: Metadata = {
   title: "Completa tu registro | CEFIN",
@@ -26,8 +28,8 @@ export default function GraciasRmfPage() {
           </div>
           <h2 className="mt-3 text-3xl font-black tracking-[-.04em]">Entra al grupo de WhatsApp</h2>
           <p className="mt-4 leading-relaxed text-white/70">El grupo oficial estará disponible próximamente. Ahí recibirás recordatorios, avisos y el enlace para ingresar a la clase.</p>
-          <button type="button" disabled aria-disabled="true" title="El enlace oficial de WhatsApp está pendiente" className="mt-7 flex min-h-14 w-full cursor-not-allowed items-center justify-center rounded-2xl bg-white/15 px-6 text-sm font-black tracking-[.04em] text-white/45">GRUPO DE WHATSAPP PRÓXIMAMENTE</button>
-          <p className="mt-3 text-center text-xs text-white/45">Activaremos este botón en cuanto recibamos el enlace oficial.</p>
+          <WhatsAppRedirect enabled={RMF_2027_WHATSAPP_GROUPS.length > 0} />
+          <p className="mt-3 text-center text-xs text-white/45">{RMF_2027_WHATSAPP_GROUPS.length ? "Se abrirá WhatsApp con tu grupo asignado." : "Activaremos este botón en cuanto recibamos el enlace oficial."}</p>
         </div>
         <div className="mt-7 rounded-2xl border border-white/10 bg-white/[.04] px-5 py-4 text-sm leading-relaxed text-white/65"><b className="text-white">Clase gratuita:</b> {campaign.date} · {campaign.time} · En línea y en vivo · Imparte: {campaign.instructor}</div>
       </section>
