@@ -12,77 +12,89 @@ type Program = {
   focus: string;
   featured?: boolean;
   url: string;
+  goal: string;
   tone: string;
 };
 
 const programs: Program[] = [
   {
-    id: "ia",
-    name: "M\u00e1ster IA",
-    eyebrow: "Tecnolog\u00eda aplicada",
-    description:
-      "Convierte la inteligencia artificial en una ventaja concreta para tu despacho.",
-    level: "Especializaci\u00f3n",
-    focus: "IA y productividad",
-    url: "https://pay.hotmart.com/S107816962P?off=row94rfv&checkoutMode=10",
-    tone: "blue",
-  },
-  {
     id: "conta",
-    name: "Academia de Contabilidad",
-    eyebrow: "Dominio contable",
-    description:
-      "Una ruta clara para elevar tu pr\u00e1ctica con fundamentos y acompa\u00f1amiento.",
-    level: "Formaci\u00f3n integral",
-    focus: "Contabilidad",
-    url: "https://pay.hotmart.com/J105150710D?off=ciu6d3oe&checkoutMode=10",
+    name: "Academia CEFIN de Contabilidad Básica con Inteligencia Artificial",
+    eyebrow: "Bases contables",
+    description: "Aprende los fundamentos de la contabilidad con apoyo de la inteligencia artificial.",
+    level: "Academia",
+    focus: "Contabilidad básica con IA",
+    url: "https://pay.hotmart.com/K105150399H?off=d45hns03&checkoutMode=10",
     tone: "red",
+    goal: "Quiero aprender contabilidad con IA",
   },
   {
-    id: "fiscal",
-    name: "Actualizaci\u00f3n Fiscal 2027",
-    eyebrow: "Decisiones seguras",
-    description:
-      "Entiende los cambios que definen una asesor\u00eda fiscal de alto nivel.",
-    level: "Actualizaci\u00f3n",
-    focus: "Fiscal",
-    url: "https://pay.hotmart.com/B101110515N?checkoutMode=10",
-    tone: "pine",
-  },
-  {
-    id: "nomina",
-    name: "N\u00f3mina Estrat\u00e9gica",
-    eyebrow: "Operaci\u00f3n precisa",
-    description:
-      "Domina los procesos que mantienen a tus clientes y equipos en orden.",
-    level: "Programa pr\u00e1ctico",
-    focus: "N\u00f3mina",
-    url: "https://pay.hotmart.com/F107061566L?off=rk750909&checkoutMode=10",
+    id: "jornada",
+    name: "Reglas Para el Registro Electrónico de la Jornada Laboral",
+    eyebrow: "Jornada laboral",
+    description: "Conoce las reglas para registrar electrónicamente la jornada de trabajo.",
+    level: "Capacitación",
+    focus: "Registro electrónico de jornada",
+    url: "https://pay.hotmart.com/E109006402A?off=1f4r4i1r&checkoutMode=10",
     tone: "burgundy",
+    goal: "Quiero entender el registro de jornada",
+  },
+  {
+    id: "ia",
+    name: "Fiscalathor IA - Fiscal",
+    eyebrow: "Tecnología fiscal",
+    description: "Explora cómo aplicar la inteligencia artificial al trabajo fiscal.",
+    level: "Fiscalathor IA",
+    focus: "IA aplicada al ámbito fiscal",
+    url: "https://pay.hotmart.com/J104984629S?off=pdqpwjdf&checkoutMode=10",
+    tone: "blue",
+    goal: "Quiero aplicar IA en temas fiscales",
+  },
+  {
+    id: "total",
+    name: "Membresía CEFIN Total",
+    eyebrow: "Formación continua",
+    description: "Continúa tu formación profesional con la membresía de CEFIN.",
+    level: "Membresía",
+    focus: "Formación profesional",
+    url: "https://pay.hotmart.com/H104533716X?checkoutMode=10&bid=1798060219779",
+    tone: "black",
+    goal: "Quiero formarme con una membresía",
+    featured: true,
   },
   {
     id: "mastermind",
     name: "Mastermind CEFIN",
-    eyebrow: "C\u00edrculo privado",
-    description:
-      "La sala de decisi\u00f3n para profesionales que quieren crecer con visi\u00f3n y red.",
-    level: "Experiencia premium",
+    eyebrow: "Círculo privado",
+    description: "Comparte estrategias y perspectivas con otros profesionales.",
+    level: "Mastermind",
     focus: "Estrategia y comunidad",
-    featured: true,
-    url: "https://pay.hotmart.com/I105503339V?off=7l62yrr2&checkoutMode=10",
+    url: "https://pay.hotmart.com/Y109047549X?off=k4mxrtzc&checkoutMode=10",
     tone: "gold",
+    goal: "Quiero crecer junto a otros profesionales",
+    featured: true,
   },
   {
-    id: "total",
-    name: "CEFIN TOTAL",
-    eyebrow: "Acceso sin l\u00edmites",
-    description:
-      "Tu acceso m\u00e1s completo al ecosistema de educaci\u00f3n profesional CEFIN.",
-    level: "Colecci\u00f3n exclusiva",
-    focus: "Desarrollo 360\u00b0",
-    featured: true,
-    url: "https://pay.hotmart.com/S108073964N?off=4xj2b7av&checkoutMode=10",
-    tone: "black",
+    id: "fiscal",
+    name: "Estratega Fiscal CEFIN 2027",
+    eyebrow: "Estrategia fiscal",
+    description: "Prepara tu estrategia fiscal para 2027.",
+    level: "Programa",
+    focus: "Planeación fiscal 2027",
+    url: "https://pay.hotmart.com/C107833962O?off=hcn8hfgy&checkoutMode=10",
+    tone: "pine",
+    goal: "Quiero planear mi estrategia fiscal para 2027",
+  },
+  {
+    id: "potencial",
+    name: "Potencial Contable Exponencial en Acción",
+    eyebrow: "Desarrollo contable",
+    description: "Lleva tus conocimientos contables a la práctica e impulsa tu desarrollo profesional.",
+    level: "Programa",
+    focus: "Práctica contable",
+    url: "https://pay.hotmart.com/X107554696G?off=adfh8pve&checkoutMode=10",
+    tone: "red",
+    goal: "Quiero potenciar mi práctica contable",
   },
 ];
 
@@ -105,22 +117,12 @@ function Gift({
 }
 
 export default function VentasNavidad() {
-  const [answer, setAnswer] = useState("crecer");
+  const [answer, setAnswer] = useState("mastermind");
   const [compare, setCompare] = useState(["mastermind", "total"]);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [activeProgramIndex, setActiveProgramIndex] = useState(0);
   const activeProgram = programs[activeProgramIndex];
-  const recommendation = programs.find(
-    (p) =>
-      p.id ===
-      (answer === "ia"
-        ? "ia"
-        : answer === "fiscal"
-          ? "fiscal"
-          : answer === "operar"
-            ? "nomina"
-            : "mastermind"),
-  )!;
+  const recommendation = programs.find((p) => p.id === answer) ?? programs[0];
   const compared = programs.filter((p) => compare.includes(p.id));
   const toggleCompare = (id: string) =>
     setCompare((current) =>
@@ -170,7 +172,7 @@ export default function VentasNavidad() {
             <em>algo extraordinario.</em>
           </h1>
           <p className={styles.lead}>
-            Seis experiencias CEFIN para abrir nuevas posibilidades en tu
+            Siete experiencias CEFIN para abrir nuevas posibilidades en tu
             carrera. La temporada para decidir en grande.
           </p>
           <div className={styles.heroActions}>
@@ -201,7 +203,7 @@ export default function VentasNavidad() {
             <span><b>0{activeProgramIndex + 1}</b> / 0{programs.length}</span>
             <button className={styles.heroNext} type="button" onClick={() => moveHeroProgram(1)} aria-label="Siguiente programa">&rarr;</button>
           </div>
-          <a className={styles.heroAllPrograms} href="#programas">VER LOS 6 PROGRAMAS &rarr;</a>
+          <a className={styles.heroAllPrograms} href="#programas">VER LOS {programs.length} PROGRAMAS &rarr;</a>
         </div>
         <div className={styles.scroll}>
           DESLIZA PARA DESCUBRIR <i />
@@ -212,7 +214,7 @@ export default function VentasNavidad() {
         <header className={styles.sectionHead}>
           <p className={styles.kicker}>LA COLECCI&Oacute;N</p>
           <h2>
-            Seis maneras de
+            Siete maneras de
             <br />
             <em>hacer que cuente.</em>
           </h2>
@@ -281,7 +283,7 @@ export default function VentasNavidad() {
             merecen <em>la mesa correcta.</em>
           </h2>
           <p>
-            Mastermind CEFIN y CEFIN TOTAL re&uacute;nen visi&oacute;n, formaci&oacute;n y una
+            Mastermind CEFIN y la Membresía CEFIN Total re&uacute;nen visi&oacute;n, formaci&oacute;n y una
             comunidad que avanza contigo.
           </p>
           <a
@@ -308,12 +310,7 @@ export default function VentasNavidad() {
             Elige el prop&oacute;sito que m&aacute;s se parece a tu siguiente paso.
           </p>
           <div className={styles.choices}>
-            {[
-              ["crecer", "Quiero acelerar mi crecimiento"],
-              ["ia", "Quiero innovar con IA"],
-              ["fiscal", "Quiero asesorar con certeza"],
-              ["operar", "Quiero dominar mi operaci\u00f3n"],
-            ].map(([value, label]) => (
+            {programs.map(({ id: value, goal: label }) => (
               <button
                 key={value}
                 onClick={() => setAnswer(value)}

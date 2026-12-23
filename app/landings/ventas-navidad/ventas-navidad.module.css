@@ -753,6 +753,15 @@
   from { opacity: 0; transform: translateY(17px) scale(.82) rotate(-5deg); }
   to { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
 }
+@media (min-width: 801px) {
+  .archIn { padding-bottom: 36px; }
+  .archIn p { position: static; min-height: 104px; width: 100%; letter-spacing: .025em; border: 0; background: transparent; }
+  .archIn:after { bottom: 144px; }
+  .archIn .gift { margin-bottom: 18px; }
+  .heroRoulette span { bottom: -188px; }
+  .card:last-child { grid-column: 1 / -1; align-items: center; text-align: center; }
+}
+.page h3, .page button { overflow-wrap: anywhere; }
 @media (max-width: 800px) {
   .navLinks {
     display: none;
