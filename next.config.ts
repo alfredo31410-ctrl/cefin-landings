@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const isProductionDeployment = process.env.VERCEL_ENV === "production";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    agentUpgrade: "security",
+  },
   assetPrefix: isProductionDeployment
     ? "https://cefin-landings-z9uk.vercel.app"
     : "",
