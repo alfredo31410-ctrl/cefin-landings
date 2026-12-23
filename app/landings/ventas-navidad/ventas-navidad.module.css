@@ -772,29 +772,19 @@
   .hero h1 {
     font-size: 50px;
   }
-  .heroVisual {
-    height: 300px;
-    position: absolute;
-    right: -25px;
-    bottom: 0;
-    opacity: 0.58;
-  }
-  .arch {
-    width: 230px;
-    height: 285px;
-  }
-  .archIn { padding-bottom: 43px; }
-  .archIn .gift { width: 142px; height: 142px; margin-bottom: 14px; }
-  .archIn:after { bottom: 33px; }
-  .archIn p { bottom: 6px; font-size: 10px; padding: 4px 8px; }
-  .archIn b { font-size: 10px; }
-  .heroRoulette { width: calc(100% + 8px); }
-  .heroRoulette button { width: 34px; height: 34px; font-size: 17px; }
-  .heroRoulette span { bottom: -131px; }
-  .heroAllPrograms { bottom: -27px; font-size: 8px; }
-  .heroContent {
-    padding-bottom: 220px;
-  }
+  .hero { gap: 32px; grid-template-columns: minmax(0, 1fr); }
+  .heroVisual { height: auto; flex-direction: column; gap: 12px; }
+  .arch { width: min(100%, 310px); height: auto; padding: 7px 7px 0; }
+  .archIn { padding: 38px 8px 16px; gap: 12px; }
+  .archIn .gift { width: min(48vw, 190px); height: min(48vw, 190px); margin: 0; }
+  .archIn:after { position: static; order: 1; height: 3px; }
+  .archIn p { position: static; order: 2; font-size: 13px; letter-spacing: .04em; border: none; background: transparent; padding: 0; }
+  .archIn b { font-size: 16px; }
+  .heroRoulette, .heroRoulette span, .heroAllPrograms { position: static; translate: none; }
+  .heroRoulette { width: 184px; }
+  .heroRoulette button { width: 44px; height: 44px; }
+  .heroRoulette span { font-size: 14px; }
+  .heroAllPrograms { padding: 12px; font-size: 14px; }
   .o1 {
     right: 12px;
     top: 90px;
@@ -878,9 +868,6 @@
   .lead { font-size: 14px; }
   .heroActions { align-items: flex-start; flex-direction: column; gap: 16px; }
   .primary { width: 100%; justify-content: space-between; padding: 15px 17px; font-size: 12px; }
-  .heroVisual { right: -18px; bottom: 22px; scale: .88; transform-origin: right bottom; }
-  .heroAllPrograms { bottom: -31px; font-size: 10px; }
-  .heroRoulette span { font-size: 10px; }
   .scroll { display: none; }
   .catalog, .finder, .comparator, .faq { padding: 68px 18px; }
   .sectionHead h2, .finder h2, .faq h2 { font-size: clamp(38px, 11vw, 50px); }
@@ -905,10 +892,19 @@
 }
 @media (max-width: 360px) {
   .hero { min-height: 700px; }
-  .heroVisual { scale: .77; right: -13px; }
   .navCta { font-size: 9px; }
   .hero h1 { font-size: 40px; }
   .kicker { font-size: 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.page) { scroll-behavior: smooth; }
+  .page :is(a, button) { transition: scale .18s, filter .25s, transform .25s, box-shadow .25s, background-color .25s; }
+  .page :is(a, button):active { scale: .96; filter: brightness(1.25); }
+  .page section:target h2 { animation: arrival 1.3s ease-out; }
+}
+@keyframes arrival {
+  from { transform: translateY(14px); text-shadow: 0 0 24px #efcd7caa; }
+  to { transform: translateY(0); text-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .snow,
