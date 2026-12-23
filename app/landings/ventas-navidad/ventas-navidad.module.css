@@ -760,6 +760,8 @@
   .archIn .gift { margin-bottom: 18px; }
   .heroRoulette span { bottom: -188px; }
   .card:last-child { grid-column: 1 / -1; align-items: center; text-align: center; }
+  .card:last-child .cardTop { gap: 16px; }
+  .card:last-child .cardBottom { gap: 32px; }
 }
 .page h3, .page button { overflow-wrap: anywhere; }
 @media (max-width: 800px) {
