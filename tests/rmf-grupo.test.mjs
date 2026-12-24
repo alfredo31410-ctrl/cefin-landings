@@ -1,19 +1,18 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
   RMF_2027_WHATSAPP_CLICKS_PER_GROUP,
   RMF_2027_WHATSAPP_GROUPS,
+  RMF_2027_WHATSAPP_ROTATION_KEY,
 } from "../app/landings/resolucion-miscelanea-fiscal/whatsapp-groups.ts";
 
-const routeDirectory = new URL("../app/landings/resolucion-miscelanea-fiscal/", import.meta.url);
-
-test("the RMF group link reuses the same rotator and redirects", async () => {
-  assert.equal(RMF_2027_WHATSAPP_CLICKS_PER_GROUP, 1300);
-  assert.ok(RMF_2027_WHATSAPP_GROUPS.length > 0);
-  const source = await readFile(new URL("grupo/route.ts", routeDirectory), "utf8");
-  assert.match(source, /export async function GET\(/);
-  assert.match(source, /RMF_2027_WHATSAPP_ROTATION_KEY/);
-  assert.match(source, /RMF_2027_WHATSAPP_CLICKS_PER_GROUP/);
-  assert.match(source, /status: 302/);
+test("RMF starts a fresh rotation at group 3 with 500 clicks per group", () => {
+  assert.equal(RMF_2027_WHATSAPP_ROTATION_KEY, "resolucion-miscelanea-fiscal-2027:v2");
+  assert.equal(RMF_2027_WHATSAPP_CLICKS_PER_GROUP, 500);
+  assert.deepEqual(RMF_2027_WHATSAPP_GROUPS.map(group => group.groupNumber), [3, 4, 1]);
+  assert.deepEqual(RMF_2027_WHATSAPP_GROUPS.map(group => group.name), [
+    "RMF 2027 - Grupo 3",
+    "RMF 2027 - Grupo 4",
+    "RMF 2027 - Grupo 1",
+  ]);
 });

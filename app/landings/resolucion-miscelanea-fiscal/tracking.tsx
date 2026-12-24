@@ -6,12 +6,7 @@ import { getMetaPixelScript, trackMetaEvent } from "@/lib/meta-pixel";
 import { campaign } from "./config";
 
 const attributionKey = "rmf2027Attribution";
-const completionKey = "rmf2027Lead";
-const attemptKey = "rmf2027RegistrationAttempt";
-const attemptTtlMs = 10 * 60 * 1000;
 const trackedPages = new Set<string>();
-
-type RegistrationAttempt = { eventId: string; createdAt: number };
 
 function attribution() {
   try {
@@ -33,42 +28,54 @@ export function CampaignTracking({ thanks = false }: { thanks?: boolean }) {
       trackMetaEvent("PageView");
       if (!thanks) trackMetaEvent("ViewContent", { content_name: campaign.tracking.contentName, content_category: campaign.tracking.contentCategory, ...attribution() });
     }
-
-    if (thanks) {
-      const attempt = consumeRegistrationAttempt();
-      if (attempt) trackConfirmedLead(attempt.eventId);
-    }
+    if (thanks) void consumePendingLead();
   }, [thanks]);
 
   return <Script id={`meta-pixel-${campaign.slug}`} strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: getMetaPixelScript(undefined, { trackPageView: false }) }} />;
 }
 
-function createEventId() {
-  return `rmf-2027-${crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
+const pendingKey = "rmf2027PendingLead";
+let revision = 0;
+
+export function clearPendingLead() {
+  revision++;
+  try { sessionStorage.removeItem(pendingKey); } catch { /* Storage is optional. */ }
 }
 
-export function preserveRegistrationAttempt() {
-  const attempt: RegistrationAttempt = { eventId: createEventId(), createdAt: Date.now() };
-  try { sessionStorage.setItem(attemptKey, JSON.stringify(attempt)); } catch { /* Storage must not block ActiveCampaign. */ }
-  return attempt;
-}
-
-export function consumeRegistrationAttempt(): RegistrationAttempt | null {
+export async function rememberSubmission(email: string) {
+  const current = ++revision;
+  if (!email) return;
   try {
-    const raw = sessionStorage.getItem(attemptKey);
-    sessionStorage.removeItem(attemptKey);
-    if (!raw) return null;
-    const attempt = JSON.parse(raw) as Partial<RegistrationAttempt>;
-    if (typeof attempt.eventId !== "string" || typeof attempt.createdAt !== "number") return null;
-    return Date.now() - attempt.createdAt >= 0 && Date.now() - attempt.createdAt <= attemptTtlMs ? attempt as RegistrationAttempt : null;
-  } catch { return null; }
+    const bytes = new TextEncoder().encode(email.trim().toLowerCase());
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const emailHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    if (current === revision) {
+      sessionStorage.setItem(pendingKey, JSON.stringify({ emailHash, createdAt: Date.now() }));
+    }
+  } catch { /* Storage must not block ActiveCampaign. */ }
 }
 
-export function trackConfirmedLead(eventId: string) {
-  if (!eventId) return;
+async function consumePendingLead() {
   try {
-    if (sessionStorage.getItem(completionKey) === eventId) return;
-    sessionStorage.setItem(completionKey, eventId);
-  } catch { /* Meta tracking must not block the redirect. */ }
-  trackMetaEvent("Lead", { content_name: campaign.tracking.contentName, content_category: campaign.tracking.contentCategory, status: "confirmed", ...attribution() }, { eventID: eventId });
+    const raw = sessionStorage.getItem(pendingKey);
+    if (!raw) return;
+    sessionStorage.removeItem(pendingKey);
+    const { emailHash, createdAt } = JSON.parse(raw);
+    const age = Date.now() - createdAt;
+    if (!Number.isFinite(age) || age < 0 || age > 10 * 60_000) return;
+    const response = await fetch("/api/resolucion-miscelanea-fiscal/lead", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ emailHash }),
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!response.ok) return;
+    const { eventId } = await response.json();
+    if (eventId) trackMetaEvent("Lead", {
+      content_name: campaign.tracking.contentName,
+      content_category: campaign.tracking.contentCategory,
+      status: "confirmed",
+      ...attribution(),
+    }, { eventID: eventId });
+  } catch { /* Tracking must never prevent access to WhatsApp. */ }
 }

@@ -1,16 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { campaign } from "../config";
-import { consumeRegistrationAttempt, preserveRegistrationAttempt, trackConfirmedLead } from "../tracking";
+import { clearPendingLead, rememberSubmission } from "../tracking";
 
 type Status = "loading" | "ready" | "error";
 
 export function ActiveCampaignForm() {
-  const router = useRouter();
   const hostRef = useRef<HTMLDivElement>(null);
-  const confirmedRef = useRef(false);
   const [status, setStatus] = useState<Status>("loading");
 
   useEffect(() => {
@@ -35,16 +32,19 @@ export function ActiveCampaignForm() {
     script.charset = "utf-8";
     script.dataset.cefinActivecampaignForm = String(formId);
 
-    const confirmSuccess = () => {
-      if (confirmedRef.current) return;
-      const form = host.querySelector<HTMLElement>(`#_form_${formId}_`);
-      const thankYou = form?.querySelector<HTMLElement>("._form-thank-you");
-      const content = form?.querySelector<HTMLElement>("._form-content");
-      if (!thankYou?.textContent?.trim() || thankYou.style.display !== "block" || content?.style.display !== "none") return;
-      confirmedRef.current = true;
-      trackConfirmedLead((consumeRegistrationAttempt() ?? preserveRegistrationAttempt()).eventId);
-      router.replace("/landings/resolucion-miscelanea-fiscal/gracias");
+    const captureEmail = (event: Event) => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement) || !form.matches(`form._form_${formId}`)) return;
+      clearPendingLead();
+      const email = form.querySelector<HTMLInputElement>('input[name="email"]')?.value;
+      // ActiveCampaign marks the button as processing only after validation.
+      const button = form.querySelector<HTMLButtonElement>(`#_form_${formId}_submit`);
+      if (active && email && button?.disabled && button.classList.contains("processing")) {
+        void rememberSubmission(email);
+      }
     };
+    host.addEventListener("submit", captureEmail);
+
     const captureExternalInstance = () => {
       const external = Array.from(document.querySelectorAll<HTMLElement>(`._form_${formId}`)).find(
         (node) => !host.contains(node),
@@ -55,10 +55,10 @@ export function ActiveCampaignForm() {
       const form = host.querySelector<HTMLFormElement>(`form._form_${formId}`);
       if (form) {
         setStatus("ready");
-        form.addEventListener("submit", preserveRegistrationAttempt, { capture: true, once: true });
-        observer.observe(form, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+        observer.observe(form, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] });
       }
-      confirmSuccess();
+      // On failure ActiveCampaign re-enables the button.
+      if (form?.querySelector(`#_form_${formId}_submit:enabled`)) clearPendingLead();
     });
     const bodyObserver = new MutationObserver(() => captureExternalInstance());
     observer.observe(host, { childList: true, subtree: true });
@@ -69,6 +69,7 @@ export function ActiveCampaignForm() {
     const timeout = window.setTimeout(() => { if (active && !host.querySelector(`form._form_${formId}`)) setStatus("error"); }, 12000);
     return () => {
       active = false;
+      host.removeEventListener("submit", captureEmail);
       observer.disconnect();
       bodyObserver.disconnect();
       window.clearTimeout(timeout);
@@ -78,7 +79,7 @@ export function ActiveCampaignForm() {
         if (!host.contains(node)) node.remove();
       });
     };
-  }, [router]);
+  }, []);
 
   return <>
     {status === "loading" && <p role="status">Cargando formulario seguro…</p>}
