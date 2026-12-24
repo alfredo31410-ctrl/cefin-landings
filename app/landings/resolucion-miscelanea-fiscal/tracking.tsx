@@ -63,7 +63,7 @@ async function consumePendingLead() {
     const { emailHash, createdAt } = JSON.parse(raw);
     const age = Date.now() - createdAt;
     if (!Number.isFinite(age) || age < 0 || age > 10 * 60_000) return;
-    const response = await fetch("/api/resolucion-miscelanea-fiscal/lead", {
+    const response = await fetch("/landings/resolucion-miscelanea-fiscal/api/lead", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ emailHash }),

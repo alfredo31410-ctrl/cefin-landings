@@ -11,7 +11,7 @@ export function WhatsAppRedirect({ enabled }: { enabled: boolean }) {
     openingRef.current = true;
     setIsOpening(true);
     try {
-      const response = await fetch("/api/resolucion-miscelanea-fiscal/whatsapp", { method: "POST", cache: "no-store" });
+      const response = await fetch("/landings/resolucion-miscelanea-fiscal/api/whatsapp", { method: "POST", cache: "no-store" });
       const payload = await response.json() as { url?: string };
       if (response.ok && payload.url) window.location.assign(payload.url);
       else { openingRef.current = false; setIsOpening(false); }
