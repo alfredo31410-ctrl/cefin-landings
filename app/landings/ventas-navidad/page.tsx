@@ -1,9 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { initializeMetaPixel, META_CURRENCY, META_PIXEL_ID, trackMetaEvent } from "@/lib/meta-pixel";
 import styles from "./ventas-navidad.module.css";
 
 type Program = {
+  price: number;
+  months: number;
+  installment: number;
   id: string;
   name: string;
   eyebrow: string;
@@ -19,6 +23,7 @@ type Program = {
 const programs: Program[] = [
   {
     id: "conta",
+    price: 1987, months: 12, installment: 199.50,
     name: "Academia CEFIN de Contabilidad Básica con Inteligencia Artificial",
     eyebrow: "Bases contables",
     description: "Aprende los fundamentos de la contabilidad con apoyo de la inteligencia artificial.",
@@ -30,6 +35,7 @@ const programs: Program[] = [
   },
   {
     id: "jornada",
+    price: 487, months: 3, installment: 172.14,
     name: "Reglas Para el Registro Electrónico de la Jornada Laboral",
     eyebrow: "Jornada laboral",
     description: "Conoce las reglas para registrar electrónicamente la jornada de trabajo.",
@@ -41,6 +47,7 @@ const programs: Program[] = [
   },
   {
     id: "ia",
+    price: 2987, months: 12, installment: 299.90,
     name: "Fiscalathor IA - Fiscal",
     eyebrow: "Tecnología fiscal",
     description: "Explora cómo aplicar la inteligencia artificial al trabajo fiscal.",
@@ -52,6 +59,7 @@ const programs: Program[] = [
   },
   {
     id: "potencial",
+    price: 3987, months: 12, installment: 400.30,
     name: "Potencial Contable Exponencial en Acción",
     eyebrow: "Desarrollo contable",
     description: "Lleva tus conocimientos contables a la práctica e impulsa tu desarrollo profesional.",
@@ -63,6 +71,7 @@ const programs: Program[] = [
   },
   {
     id: "mastermind",
+    price: 14987, months: 12, installment: 1504.73,
     name: "Mastermind CEFIN",
     eyebrow: "Círculo privado",
     description: "Comparte estrategias y perspectivas con otros profesionales.",
@@ -75,6 +84,7 @@ const programs: Program[] = [
   },
   {
     id: "fiscal",
+    price: 12487, months: 12, installment: 1253.72,
     name: "Estratega Fiscal CEFIN 2027",
     eyebrow: "Estrategia fiscal",
     description: "Prepara tu estrategia fiscal para 2027.",
@@ -86,6 +96,7 @@ const programs: Program[] = [
   },
   {
     id: "total",
+    price: 29870, months: 12, installment: 2999.01,
     name: "Membresía CEFIN Total",
     eyebrow: "Formación continua",
     description: "Continúa tu formación profesional con la membresía de CEFIN.",
@@ -97,6 +108,41 @@ const programs: Program[] = [
     featured: true,
   },
 ];
+
+const money = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+const deadline = Date.parse("2027-01-07T00:00:00-06:00");
+
+function Countdown() {
+  const [seconds, setSeconds] = useState<number | null>(null);
+  useEffect(() => {
+    function tick() {
+      const left = Math.ceil((deadline - Date.now()) / 1000);
+      setSeconds(Math.max(0, left));
+      if (left <= 0) window.clearInterval(timer);
+    }
+    const timer = window.setInterval(tick, 1000);
+    tick();
+    return () => window.clearInterval(timer);
+  }, []);
+  if (seconds === null) return null;
+  const clock = [3600, 60, 1].map((unit, index) =>
+    String(Math.floor(seconds / unit) % (index ? 60 : 24)).padStart(2, "0")
+  ).join(":");
+  return <div className={styles.timer} role="timer">
+    {seconds ? <>Tiempo restante · {Math.floor(seconds / 86400)} días · {clock}</> : "La promoción navideña terminó"}
+  </div>;
+}
+
+function Price({ program: p, detail = false }: { program: Program; detail?: boolean }) {
+  return (
+    <div className={styles.price}>
+      <small>PRECIO NAVIDEÑO · IVA INCLUIDO</small>
+      <strong>{money.format(p.price)} MXN</strong>
+      <span>O {p.months} pagos de {money.format(p.installment)} con tarjeta de crédito</span>
+      {detail && <span>Total a plazos con financiamiento · {money.format(p.months * p.installment)} MXN</span>}
+    </div>
+  );
+}
 
 function Gift({
   tone,
@@ -117,9 +163,19 @@ function Gift({
 }
 
 export default function VentasNavidad() {
+  const pageViewSent = useRef(false);
+  useEffect(() => {
+    if (pageViewSent.current) return;
+    initializeMetaPixel(META_PIXEL_ID, { trackPageView: false });
+    pageViewSent.current = true;
+    trackMetaEvent("PageView");
+  }, []);
+
   const [answer, setAnswer] = useState("mastermind");
   const [compare, setCompare] = useState(["mastermind", "total"]);
-  const [openingId, setOpeningId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Program | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const openingId = selected?.id;
   const [activeProgramIndex, setActiveProgramIndex] = useState(0);
   const activeProgram = programs[activeProgramIndex];
   const recommendation = programs.find((p) => p.id === answer) ?? programs[0];
@@ -133,10 +189,15 @@ export default function VentasNavidad() {
           : [...current, id],
     );
   const openProgram = (program: Program) => {
-    if (openingId) return;
-    setOpeningId(program.id);
-    window.setTimeout(() => window.location.assign(program.url), 480);
-    window.setTimeout(() => setOpeningId(null), 900);
+    setSelected(program);
+    dialog.current?.showModal();
+    trackMetaEvent("ViewContent", {
+      content_ids: [new URL(program.url).pathname.slice(1)],
+      content_type: "product",
+      content_name: program.name,
+      value: program.price,
+      currency: META_CURRENCY,
+    });
   };
   const moveHeroProgram = (direction: number) =>
     setActiveProgramIndex((current) => (current + direction + programs.length) % programs.length);
@@ -167,17 +228,16 @@ export default function VentasNavidad() {
         <div className={styles.heroContent}>
           <p className={styles.kicker}>COLECCI&Oacute;N DE NAVIDAD &middot; 2026&mdash;2027</p>
           <h1>
-            Regala a tu futuro
+            Esta Navidad,
             <br />
-            <em>algo extraordinario.</em>
+            <em>invierte en ti.</em>
           </h1>
           <p className={styles.lead}>
-            Siete experiencias CEFIN para abrir nuevas posibilidades en tu
-            carrera. La temporada para decidir en grande.
+            Prepárate para 2027 con siete programas de contabilidad, impuestos e inteligencia artificial desde $487 MXN, IVA incluido.
           </p>
           <div className={styles.heroActions}>
             <a className={styles.primary} href="#programas">
-              DESCUBRIR PROGRAMAS <span>&rarr;</span>
+              VER PRECIOS NAVIDEÑOS <span>&rarr;</span>
             </a>
             <p>
               Vigencia especial hasta
@@ -185,10 +245,12 @@ export default function VentasNavidad() {
               <strong>06 &middot; ENE &middot; 2027</strong>
             </p>
           </div>
+          <Countdown />
         </div>
         <div className={styles.heroVisual}>
           <div className={styles.arch}>
             <div className={styles.archIn}>
+              <button className={styles.heroOpen} onClick={() => openProgram(activeProgram)} aria-label={`Abrir regalo de ${activeProgram.name}`} />
               <Gift key={activeProgram.id} tone={activeProgram.tone} exclusive={activeProgram.featured} />
               <p className={styles.heroProgramLabel}>
                 {activeProgram.eyebrow}
@@ -219,8 +281,7 @@ export default function VentasNavidad() {
             <em>hacer que cuente.</em>
           </h2>
           <p>
-            Cada programa es una invitaci&oacute;n a construir el siguiente nivel de tu
-            trayectoria.
+            Abre un regalo para conocer el programa y sus opciones de pago. Compara dos para elegir el que más te convenga.
           </p>
         </header>
         <div className={styles.cards}>
@@ -228,16 +289,7 @@ export default function VentasNavidad() {
             <article
               className={`${styles.card} ${p.featured ? styles.featured : ""}`}
               key={p.id}
-              role="link"
-              tabIndex={0}
-              aria-label={`Conocer ${p.name}`}
               onClick={() => openProgram(p)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  openProgram(p);
-                }
-              }}
             >
               <div className={styles.cardTop}>
                 <span>0{index + 1}</span>
@@ -248,6 +300,7 @@ export default function VentasNavidad() {
                 <h3>{p.name}</h3>
                 <p>{p.description}</p>
               </div>
+              <Price program={p} />
               <div className={styles.cardBottom}>
                 <button
                   type="button"
@@ -259,14 +312,7 @@ export default function VentasNavidad() {
                 >
                   {compare.includes(p.id) ? "S\u00cd, EN COMPARADOR" : "+ COMPARAR"}
                 </button>
-                <a
-                  href={p.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  CONOCER <b className={styles.externalArrow} aria-hidden="true" />
-                </a>
+                <button className={styles.open} aria-label={`Abrir regalo de ${p.name}`}>ABRIR REGALO →</button>
               </div>
             </article>
           ))}
@@ -286,14 +332,11 @@ export default function VentasNavidad() {
             Mastermind CEFIN y la Membresía CEFIN Total re&uacute;nen visi&oacute;n, formaci&oacute;n y una
             comunidad que avanza contigo.
           </p>
-          <a
-            className={styles.primary}
-            href={programs.find((program) => program.id === "mastermind")?.url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            DESCUBRIR MASTERMIND <span>&rarr;</span>
-          </a>
+          <div className={styles.highlights}>
+            {programs.filter(p => p.featured).map(p => (
+              <button key={p.id} className={styles.primary} onClick={() => openProgram(p)}>{p.name} →</button>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -324,16 +367,7 @@ export default function VentasNavidad() {
         </div>
         <aside
           className={styles.recommendation}
-          role="link"
-          tabIndex={0}
-          aria-label={`Conocer ${recommendation.name}`}
           onClick={() => openProgram(recommendation)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              openProgram(recommendation);
-            }
-          }}
         >
           <p>TE RECOMENDAMOS</p>
           <Gift
@@ -343,9 +377,8 @@ export default function VentasNavidad() {
           />
           <h3>{recommendation.name}</h3>
           <span>{recommendation.focus}</span>
-          <a href={recommendation.url} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}>
-            VER EXPERIENCIA &rarr;
-          </a>
+          <Price program={recommendation} />
+          <button className={styles.open}>ABRIR REGALO →</button>
         </aside>
       </section>
 
@@ -357,7 +390,7 @@ export default function VentasNavidad() {
             <br />
             <em>lado a lado.</em>
           </h2>
-          <p className={styles.compareIntro}>Selecciona hasta dos programas para comparar su enfoque, formato y perfil ideal. No es un carrito de compra.</p>
+          <p className={styles.compareIntro}>Selecciona hasta dos programas para comparar su precio, enfoque y objetivo. No es un carrito de compra.</p>
         </header>
         <div className={styles.comparePicker}>
           {programs.map((p) => (
@@ -374,7 +407,7 @@ export default function VentasNavidad() {
         {compared.length ? (
           <div className={styles.compareGrid}>
             {compared.map((p) => (
-              <article key={p.id} role="link" tabIndex={0} aria-label={`Conocer ${p.name}`} onClick={() => openProgram(p)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProgram(p); } }}>
+              <article key={p.id} onClick={() => openProgram(p)}>
                 <Gift tone={p.tone} exclusive={p.featured} opening={openingId === p.id} />
                 <p>{p.eyebrow}</p>
                 <h3>{p.name}</h3>
@@ -384,17 +417,16 @@ export default function VentasNavidad() {
                     <dd>{p.focus}</dd>
                   </div>
                   <div>
-                    <dt>FORMATO</dt>
+                    <dt>TIPO</dt>
                     <dd>{p.level}</dd>
                   </div>
                   <div>
-                    <dt>IDEAL PARA</dt>
-                    <dd>Profesionales que deciden avanzar</dd>
+                    <dt>OBJETIVO</dt>
+                    <dd>{p.goal.replace(/^Quiero /, "")}</dd>
                   </div>
                 </dl>
-                <a href={p.url} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}>
-                  ELEGIR ESTE PROGRAMA &rarr;
-                </a>
+                <Price program={p} />
+                <button className={styles.open}>VER OPCIONES DE PAGO →</button>
               </article>
             ))}
             {compared.length < 2 ? (
@@ -416,20 +448,20 @@ export default function VentasNavidad() {
           <em>siempre encuentra el momento.</em>
         </h2>
         <details>
+          <summary>¿Qué incluye el precio navideño?<b>+</b></summary>
+          <p>El precio de contado está en pesos mexicanos e incluye IVA. Las mensualidades con tarjeta de crédito tienen un costo adicional. Al abrir cada regalo puedes consultar el total a plazos.</p>
+        </details>
+        <details>
+          <summary>¿Dónde se realiza el pago?<b>+</b></summary>
+          <p>Completa tu compra en Hotmart. Ahí podrás agregar tu RFC, elegir el método de pago y revisar el importe final antes de confirmar.</p>
+        </details>
+        <details>
           <summary>
             &iquest;Hasta cu&aacute;ndo est&aacute; vigente la colecci&oacute;n navide&ntilde;a?<b>+</b>
           </summary>
           <p>La selecci&oacute;n especial est&aacute; vigente hasta el 6 de enero de 2027.</p>
         </details>
-        <details>
-          <summary>
-            &iquest;C&oacute;mo accedo al programa que elija?<b>+</b>
-          </summary>
-          <p>
-            Al elegir tu programa ser&aacute;s dirigido al checkout seguro de Hotmart
-            para completar tu inscripci&oacute;n.
-          </p>
-        </details>
+
         <details>
           <summary>
             &iquest;Puedo elegir m&aacute;s de una experiencia?<b>+</b>
@@ -456,6 +488,18 @@ export default function VentasNavidad() {
           <br />&copy; CEFIN 2026 &middot; Promoci&oacute;n vigente hasta el 06 de enero de 2027.
         </p>
       </footer>
+      <dialog ref={dialog} className={styles.offer} aria-labelledby="offer-title" onClose={() => setSelected(null)}
+        onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+        {selected && <div className={styles.panel}>
+          <button className={styles.close} aria-label="Cerrar regalo" onClick={() => dialog.current?.close()}>×</button>
+          <Gift tone={selected.tone} exclusive={selected.featured} opening />
+          <h2 id="offer-title">{selected.name}</h2>
+          <p>{selected.description}</p>
+          <Price program={selected} detail />
+          <a className={styles.primary} href={selected.url}>CONTINUAR A HOTMART →</a>
+          <p>Revisa el total en Hotmart antes de confirmar tu compra.</p>
+        </div>}
+      </dialog>
     </main>
   );
 }

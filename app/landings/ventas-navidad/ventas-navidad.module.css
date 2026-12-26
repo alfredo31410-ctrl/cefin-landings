@@ -929,3 +929,28 @@
     transition: none;
   }
 }
+
+.timer { margin-top: 20px; color: #ffdf97; font: 14px/1.6 "DM Mono", monospace; }
+.archIn { position: relative; }
+.heroOpen { position: absolute; inset: 0; z-index: 4; background: transparent; border: none; cursor: pointer; border-radius: inherit; }
+.price { grid-column: 1/-1; display: grid; gap: 5px; padding: 16px 0 8px; color: #fff6df; font: 15px/1.45 sans-serif; }
+.price small { font: 11px/1.5 "DM Mono", monospace; letter-spacing: .06em; }
+.price strong { color: #ffdf98; font: bold 25px/1.2 Georgia, serif; }
+.cardBottom { flex-wrap: wrap; gap: 14px; }
+.highlights { display: flex; flex-wrap: wrap; gap: 12px; }
+.highlights button { cursor: pointer; }
+.cardBottom .open, .open { grid-column: 1/-1; background: transparent; color: #ffe29d; cursor: pointer; border: none; padding: 10px 0; font: bold 13px "DM Mono", monospace; }
+.open:hover { text-decoration: underline; }
+.offer { position: fixed; inset: 0; margin: auto; padding: 0; width: min(480px, 92vw); max-height: 90dvh; border: 1px solid #d7b56d; border-radius: 20px; color: #fff5df; background: radial-gradient(ellipse at top, #275645, #082421 70%); }
+.offer::backdrop { background: #030e19cb; backdrop-filter: blur(5px); }
+.panel { text-align: center; padding: 32px clamp(18px, 4vw, 36px); }
+.panel .gift { margin: 0 auto 18px; width: 100px; height: 100px; }
+.panel h2 { font: 32px/1.08 Georgia, serif; margin: 0; }
+.panel p { margin: 14px 0; font: 15px/1.5 sans-serif; }
+.panel p:last-child { font-size: 13px; margin-bottom: 0; }
+.panel .price { border-top: 1px solid #ffe29d55; margin-bottom: 16px; }
+.close { position: absolute; top: 8px; right: 8px; border: none; background: transparent; color: white; font-size: 30px; width: 44px; height: 44px; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .offer[open] .panel { animation: revealOffer .45s ease-out; }
+  @keyframes revealOffer { from { opacity: 0; transform: translateY(26px) scale(.92); } }
+}
