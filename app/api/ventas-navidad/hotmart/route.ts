@@ -78,7 +78,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         ...(mode === "test" ? { test_event_code: testCode } : {}),
         data: [{
-          event_name: "CompraNavidad2026", event_time: time, event_id: eventId,
+          event_name: "Purchase", event_time: time, event_id: eventId,
           action_source: "website", event_source_url: "https://cefin.mx/landings/ventas-navidad",
           user_data: { em: [createHash("sha256").update(email.trim().toLowerCase()).digest("hex")] },
           custom_data: { currency: "MXN", value: paid.value, campaign: "navidad26r2",
