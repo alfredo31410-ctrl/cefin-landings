@@ -27,9 +27,9 @@ export default function GraciasRmfPage() {
             <div className="h-3 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[80%] rounded-full bg-[#79dfca]" /></div>
           </div>
           <h2 className="mt-3 text-3xl font-black tracking-[-.04em]">Entra al grupo de WhatsApp</h2>
-          <p className="mt-4 leading-relaxed text-white/70">El grupo oficial estará disponible próximamente. Ahí recibirás recordatorios, avisos y el enlace para ingresar a la clase.</p>
+          <p className="mt-4 leading-relaxed text-white/70">Únete al grupo oficial para recibir recordatorios, avisos y el enlace para ingresar a la clase.</p>
           <WhatsAppRedirect enabled={RMF_2027_WHATSAPP_GROUPS.length > 0} />
-          <p className="mt-3 text-center text-xs text-white/45">{RMF_2027_WHATSAPP_GROUPS.length ? "Se abrirá WhatsApp con tu grupo asignado." : "Activaremos este botón en cuanto recibamos el enlace oficial."}</p>
+          <p className="mt-3 text-center text-xs text-white/45">{RMF_2027_WHATSAPP_GROUPS.length ? "Se abrirá el grupo oficial en WhatsApp." : "Activaremos este botón en cuanto recibamos el enlace oficial."}</p>
         </div>
         <div className="mt-7 rounded-2xl border border-white/10 bg-white/[.04] px-5 py-4 text-sm leading-relaxed text-white/65"><b className="text-white">Clase gratuita:</b> {campaign.date} · {campaign.time} · En línea y en vivo · Imparte: {campaign.instructor}</div>
       </section>

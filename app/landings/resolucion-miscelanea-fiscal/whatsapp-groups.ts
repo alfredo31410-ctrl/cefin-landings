@@ -5,5 +5,5 @@ export const RMF_2027_WHATSAPP_ROTATION_KEY = "resolucion-miscelanea-fiscal-2027
 
 // Solo el Grupo 2 recibe nuevos registros.
 export const RMF_2027_WHATSAPP_GROUPS = [
-  { groupNumber: 2, name: "RMF 2027 - Grupo 2", url: "https://chat.whatsapp.com/DoLBOCyGHUvFxZYYZzGDrk" },
+  { groupNumber: 2, name: "RMF 2027 - Grupo 2", url: "https://chat.whatsapp.com/LhAoXMAIVwE7mlxgv2PSxO" },
 ] as const satisfies readonly (WhatsAppGroup & { groupNumber: number })[];
