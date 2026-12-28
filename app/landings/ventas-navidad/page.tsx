@@ -102,7 +102,7 @@ const programs: Program[] = [
     description: "Continúa tu formación profesional con la membresía de CEFIN.",
     level: "Membresía",
     focus: "Formación profesional",
-    url: "https://pay.hotmart.com/H104533716X?checkoutMode=10&bid=1798060219779",
+    url: "https://pay.hotmart.com/H104533716X?checkoutMode=10",
     tone: "black",
     goal: "Quiero formarme con una membresía",
     featured: true,
@@ -142,6 +142,16 @@ function Price({ program: p, detail = false }: { program: Program; detail?: bool
       {detail && <span>Total a plazos con financiamiento · {money.format(p.months * p.installment)} MXN</span>}
     </div>
   );
+}
+
+function christmasCheckout(program: Program) {
+  const url = new URL(program.url);
+  const params = new URLSearchParams(window.location.search);
+  const ad = params.get("ad_id") ?? "";
+  const source = params.get("utm_campaign") === "navidad26r2" && /^\d{5,24}$/.test(ad)
+    ? ad : "direct";
+  url.searchParams.set("sck", `nav26r2x${program.id}x${source}`);
+  return url.href;
 }
 
 function Gift({
@@ -496,7 +506,12 @@ export default function VentasNavidad() {
           <h2 id="offer-title">{selected.name}</h2>
           <p>{selected.description}</p>
           <Price program={selected} detail />
-          <a className={styles.primary} href={selected.url}>CONTINUAR A HOTMART →</a>
+          <a className={styles.primary} href={christmasCheckout(selected)}
+            onClick={() => trackMetaEvent("InitiateCheckout", {
+              content_ids: [new URL(selected.url).pathname.slice(1)],
+              content_type: "product", content_name: selected.name,
+              currency: META_CURRENCY, value: selected.price,
+            })}>CONTINUAR A HOTMART →</a>
           <p>Revisa el total en Hotmart antes de confirmar tu compra.</p>
         </div>}
       </dialog>
