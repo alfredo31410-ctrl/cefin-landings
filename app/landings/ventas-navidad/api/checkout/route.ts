@@ -1,4 +1,5 @@
 import { programs } from "../../programs";
+import { checkoutCode } from "../../tracking";
 
 export function GET(request: Request) {
   const params = new URL(request.url).searchParams;
@@ -13,7 +14,7 @@ export function GET(request: Request) {
   const ad = params.get("ad_id") ?? "";
   const source = params.get("utm_campaign") === "navidad26r2" && /^\d{5,24}$/.test(ad)
     ? ad : "direct";
-  checkout.searchParams.set("sck", `nav26r2x${program.id}x${source}`);
+  checkout.searchParams.set("sck", checkoutCode(program.id, source));
   return new Response(null, {
     status: 302,
     headers: { Location: checkout.href, "Cache-Control": "private, no-store" },

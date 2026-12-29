@@ -1,16 +1,7 @@
 import { getRedis } from "@/lib/campaign-redis";
-import { createHash } from "node:crypto";
-import { META_PIXEL_ID } from "@/lib/meta-pixel";
+import { programs } from "@/app/landings/ventas-navidad/programs";
+import { parseCode } from "@/app/landings/ventas-navidad/tracking";
 
-const offers = new Map<string, [string | undefined, number]>([
-  ["conta", ["d45hns03", 1987]],
-  ["jornada", ["1f4r4i1r", 487]],
-  ["ia", ["pdqpwjdf", 2987]],
-  ["potencial", ["adfh8pve", 3987]],
-  ["mastermind", ["k4mxrtzc", 14987]],
-  ["fiscal", ["hcn8hfgy", 12487]],
-  ["total", [process.env.HOTMART_NAVIDAD_TOTAL_OFFER, 29870]],
-]);
 
 export async function POST(request: Request) {
   const secret = process.env.HOTMART_NAVIDAD_HOTTOK;
@@ -30,67 +21,36 @@ export async function POST(request: Request) {
     return ok();
   }
   if (body.event !== "PURCHASE_APPROVED") return ok();
-  const sck = purchase.tracking?.source_sck ?? purchase.origin?.sck ?? purchase.tracking?.sck ?? "";
-  const match = /^nav26r2x([a-z]+)x(direct|\d{5,24})$/.exec(sck);
-  const expected = match && offers.get(match[1]);
+  const sources = [purchase.tracking?.source_sck, purchase.origin?.sck,
+    purchase.tracking?.sck, purchase.sck, body.data.tracking?.source_sck];
+  const origin = sources.map(parseCode).find(Boolean);
   const offer = purchase.offer?.code;
-  if (!expected && !Array.from(offers.values()).some(([code]) => code && code === offer))
-    return ok();
+  const program = origin ? programs.find(p => p.id === origin.program) :
+    programs.find(p => offer && new URL(p.url).searchParams.get("off") === offer);
+  const expected = program && (new URL(program.url).searchParams.get("off") ||
+    (program.id === "total" ? process.env.HOTMART_NAVIDAD_TOTAL_OFFER : undefined));
   const paid = purchase.full_price;
+  const installments = Number(purchase.payment?.installments_number ?? 1);
+  const validAmount = program && paid?.currency_value === "MXN" &&
+    (paid.value === program.price || (installments === program.months &&
+      paid.value === Math.round(program.installment * 100) * installments / 100));
   const reason = purchase.status !== "APPROVED" ? "status" :
-    !expected ? "source" :
-    !expected[0] || offer !== expected[0] ? "offer" :
     purchase.order_bump?.is_order_bump ? "order_bump" :
     Number(purchase.recurrence_number ?? 1) !== 1 ? "renewal" :
-    paid?.currency_value !== "MXN" || paid.value !== expected[1] ? "amount" :
-    match?.[2] === "direct" ? "no_ad" : null;
-  const redis = getRedis();
-  const record = {
-    status: reason ? "review" : "matched", reason, offer,
-    product: body.data.product?.id, program: match?.[1], ad: match?.[2],
+    !origin ? "source" :
+    !expected || offer !== expected ? "offer" :
+    !validAmount ? "amount" :
+    origin.ad === "direct" ? "no_ad" : null;
+  // Hotmart owns Purchase. Store one record per transaction, including unattributed sales.
+  const producer = body.data.commissions?.find?.((c: { source: string }) => c.source === "PRODUCER");
+  await getRedis().hsetnx(key, tx, JSON.stringify({
+    status: reason ? "review" : "matched", reason, offer, installments,
+    product: body.data.product?.id, program: program?.id, ad: origin?.ad,
+    sourceState: origin ? "recognized" : sources.some(Boolean) ? "unknown" : "missing",
     amount: paid?.value, currency: paid?.currency_value, date: purchase.approved_date,
-  };
-  await redis.hsetnx(key, tx, JSON.stringify(record));
-  if (reason || !match) return ok();
-
-  const mode = process.env.META_NAVIDAD_MODE;
-  if (mode !== "test" && mode !== "live") return ok();
-  const token = process.env.META_CAPI_ACCESS_TOKEN;
-  const testCode = process.env.META_NAVIDAD_TEST_CODE;
-  if (!token || (mode === "test" && !testCode)) return new Response(null, { status: 503 });
-  const email = body.data.buyer?.email;
-  const time = Math.floor(Number(purchase.approved_date) / 1000);
-  if (typeof email !== "string" || !email.includes("@") || !Number.isSafeInteger(time) || time <= 0)
-    return new Response(null, { status: 422 });
-
-  // Preserve reversals and retry only the original approved transaction.
-  const saved = await redis.hget<typeof record>(key, tx);
-  if (saved?.status !== "matched" || saved.offer !== offer || saved.ad !== record.ad ||
-      saved.amount !== record.amount || saved.date !== record.date) return ok();
-  const sent = "nav26r2:meta:" + mode;
-  if (await redis.hexists(sent, tx)) return ok();
-  const eventId = createHash("sha256").update("nav26r2:" + mode + ":" + tx).digest("hex");
-  try {
-    const response = await fetch(`https://graph.facebook.com/v25.0/${META_PIXEL_ID}/events`, {
-      method: "POST",
-      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(5000),
-      body: JSON.stringify({
-        ...(mode === "test" ? { test_event_code: testCode } : {}),
-        data: [{
-          event_name: "Purchase", event_time: time, event_id: eventId,
-          action_source: "website", event_source_url: "https://cefin.mx/landings/ventas-navidad",
-          user_data: { em: [createHash("sha256").update(email.trim().toLowerCase()).digest("hex")] },
-          custom_data: { currency: "MXN", value: paid.value, campaign: "navidad26r2",
-            content_ids: [match[1]], content_type: "product", offer_code: offer },
-        }],
-      }),
-    });
-    if (!response.ok || (await response.json()).events_received !== 1)
-      return new Response(null, { status: 502 });
-    await redis.hset(sent, { [tx]: eventId });
-  } catch {
-    return new Response(null, { status: 503 });
-  }
+    commission: producer?.value, commissionCurrency: producer?.currency_value,
+    convertedCommission: producer?.currency_conversion?.converted_value,
+    convertedCurrency: producer?.currency_conversion?.converted_to_currency,
+  }));
   return ok();
 }
