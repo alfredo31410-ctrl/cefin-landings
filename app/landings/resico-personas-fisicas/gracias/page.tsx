@@ -1,45 +1,33 @@
 "use client";
 
-import Script from "next/script";
 import { useEffect } from "react";
 import {
   getMetaPixelNoscriptUrl,
-  getMetaPixelScript,
+  initializeMetaPixel,
   META_CURRENCY,
+  trackMetaCustomEventImmediate,
   trackMetaEvent,
 } from "@/lib/meta-pixel";
-
-const WHATSAPP_URL = "https://chat.whatsapp.com/Lvm4A9xq0HV9IYeY43hGnj?s=cl&p=a&iam=2";
-const LEAD_TRACKED_STORAGE_KEY = "cefin:resico-personas-fisicas:lead-tracked";
+import { consumeRegistration } from "../registration";
 
 export default function GraciasResicoPage() {
   useEffect(() => {
     document.title = "Registro completado | RESICO Personas Físicas | CEFIN";
 
-    if (window.sessionStorage.getItem(LEAD_TRACKED_STORAGE_KEY)) return;
-
-    window.sessionStorage.setItem(LEAD_TRACKED_STORAGE_KEY, "true");
-
-    trackMetaEvent("Lead", {
-      content_name: "RESICO Personas Físicas | Registro completado",
-      content_category: "Clase gratuita",
-      status: "completed",
-      value: 0,
-      currency: META_CURRENCY,
+    initializeMetaPixel();
+    consumeRegistration((eventID) => {
+      trackMetaEvent("Lead", {
+        content_name: "RESICO Personas Físicas | Registro completado",
+        content_category: "Clase gratuita",
+        status: "completed",
+        value: 0,
+        currency: META_CURRENCY,
+      }, { eventID });
     });
   }, []);
 
-  const handleWhatsAppClick = () => {
-    window.open(WHATSAPP_URL, "_blank", "noopener,noreferrer");
-  };
-
   return (
     <>
-      <Script
-        id="meta-pixel-resico-thankyou"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{ __html: getMetaPixelScript() }}
-      />
 
       <noscript>
         <img
@@ -124,7 +112,7 @@ export default function GraciasResicoPage() {
                     Fecha
                   </p>
                   <p className="mt-1 text-xl font-black text-white">
-                    Martes 1 de diciembre
+                    Martes 5 de enero de 2027
                   </p>
                 </div>
 
@@ -139,12 +127,22 @@ export default function GraciasResicoPage() {
               </div>
 
               <div className="mt-6">
+                <form
+                  action="/landings/resico-personas-fisicas/api/whatsapp"
+                  method="post"
+                  target="_blank"
+                  rel="noopener"
+                  onSubmit={() => trackMetaCustomEventImmediate("WhatsAppGroupClick", {
+                    content_name: "RESICO Personas Físicas",
+                  })}
+                >
                 <button
-                  onClick={handleWhatsAppClick}
+                  type="submit"
                   className="group inline-flex w-full items-center justify-center rounded-[1.2rem] bg-[#25D366] px-6 py-5 text-center text-base font-black uppercase tracking-tight text-[#062c15] shadow-[0_22px_60px_rgba(37,211,102,0.35)] transition hover:scale-[1.01] hover:shadow-[0_28px_70px_rgba(37,211,102,0.45)] active:scale-[0.98] sm:w-auto sm:min-w-[360px] sm:text-lg"
                 >
                   Entrar al grupo de WhatsApp
                 </button>
+                </form>
 
                 <p className="mt-3 text-sm font-semibold text-white/55">
                   Sin este paso podrías perder el acceso y los recordatorios.

@@ -1,98 +1,22 @@
 "use client";
 
-import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
-import { META_PIXEL_ID } from "@/lib/meta-pixel";
+import { initializeMetaPixel, META_PIXEL_ID, trackMetaEvent } from "@/lib/meta-pixel";
+import { watchRegistration } from "./registration";
 
-declare global {
-  interface Window {
-    fbq?: (command: string, ...args: unknown[]) => void;
-  }
-}
-
-const ACTIVE_CAMPAIGN_FORM_ID = 403;
+const ACTIVE_CAMPAIGN_FORM_ID = 439;
 const FORM_CLASS = `_form_${ACTIVE_CAMPAIGN_FORM_ID}`;
 
 export default function ResicoPersonasFisicasPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const lastAdvancedMatchRef = useRef("");
-
-  const trackEvent = (event: string, data?: Record<string, unknown>) => {
-    if (typeof window === "undefined" || !window.fbq) return;
-
-    if (data) {
-      window.fbq("track", event, data);
-      return;
-    }
-
-    window.fbq("track", event);
-  };
-
-  const getNormalizedText = (value: string | null | undefined) =>
-    (value ?? "").trim();
-
-  const getPhoneDigits = (value: string | null | undefined) =>
-    (value ?? "").replace(/\D/g, "");
-
-  const buildAdvancedMatchData = (formRoot: ParentNode) => {
-    const fields = Array.from(
-      formRoot.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-        "input, textarea",
-      ),
-    );
-
-    const findField = (patterns: string[]) =>
-      fields.find((field) => {
-        const fieldText = [
-          field.name,
-          field.id,
-          field.placeholder,
-          field.getAttribute("aria-label"),
-          field.closest("div")?.querySelector("label")?.textContent,
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-
-        return patterns.some((pattern) => fieldText.includes(pattern));
-      });
-
-    const firstNameField = findField(["nombre"]);
-    const lastNameField = findField(["apellido"]);
-    const emailField = findField(["email", "correo"]);
-    const phoneField = findField(["whatsapp", "telefono", "tel"]);
-
-    const advancedMatchData: Record<string, string> = {};
-    const firstName = getNormalizedText(firstNameField?.value);
-    const lastName = getNormalizedText(lastNameField?.value);
-    const email = getNormalizedText(emailField?.value).toLowerCase();
-    const phone = getPhoneDigits(phoneField?.value);
-
-    if (firstName) advancedMatchData.fn = firstName;
-    if (lastName) advancedMatchData.ln = lastName;
-    if (email) advancedMatchData.em = email;
-    if (phone) advancedMatchData.ph = phone;
-
-    return advancedMatchData;
-  };
-
-  const syncAdvancedMatching = (formRoot: ParentNode) => {
-    if (typeof window === "undefined" || !window.fbq) return;
-
-    const advancedMatchData = buildAdvancedMatchData(formRoot);
-    if (!Object.keys(advancedMatchData).length) return;
-
-    const serialized = JSON.stringify(advancedMatchData);
-    if (serialized === lastAdvancedMatchRef.current) return;
-
-    window.fbq("init", META_PIXEL_ID, advancedMatchData);
-    lastAdvancedMatchRef.current = serialized;
-  };
+  const viewed = useRef(false);
 
   useEffect(() => {
     document.title = "RESICO Personas Físicas | Clase Gratuita en Vivo | CEFIN";
-
-    trackEvent("ViewContent", {
+    if (viewed.current) return;
+    viewed.current = true;
+    initializeMetaPixel();
+    trackMetaEvent("ViewContent", {
       content_name: "RESICO Personas Físicas | Landing",
       content_category: "Clase gratuita",
     });
@@ -124,66 +48,11 @@ export default function ResicoPersonasFisicasPage() {
     const formRoot = document.querySelector(`.${FORM_CLASS}`);
     if (!formRoot) return;
 
-    const handleFieldInteraction = () => syncAdvancedMatching(formRoot);
-
-    const bindListeners = () => {
-      const formFields = formRoot.querySelectorAll("input, textarea, select");
-      formFields.forEach((field) => {
-        field.addEventListener("input", handleFieldInteraction);
-        field.addEventListener("change", handleFieldInteraction);
-        field.addEventListener("blur", handleFieldInteraction);
-      });
-    };
-
-    const unbindListeners = () => {
-      const formFields = formRoot.querySelectorAll("input, textarea, select");
-      formFields.forEach((field) => {
-        field.removeEventListener("input", handleFieldInteraction);
-        field.removeEventListener("change", handleFieldInteraction);
-        field.removeEventListener("blur", handleFieldInteraction);
-      });
-    };
-
-    const observer = new MutationObserver(() => {
-      unbindListeners();
-      bindListeners();
-      syncAdvancedMatching(formRoot);
-    });
-
-    observer.observe(formRoot, { childList: true, subtree: true });
-    bindListeners();
-    syncAdvancedMatching(formRoot);
-
-    return () => {
-      observer.disconnect();
-      unbindListeners();
-    };
+    return watchRegistration(formRoot);
   }, [isModalOpen]);
 
   return (
     <>
-      <Script
-        id="meta-pixel-resico-landing-init"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `
-            !function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-
-            if (!window.__cefinMetaPixelInitialized) {
-              fbq('init', '${META_PIXEL_ID}');
-              window.__cefinMetaPixelInitialized = true;
-            }
-            fbq('track', 'PageView');
-          `,
-        }}
-      />
 
       <noscript>
         <img
@@ -293,7 +162,7 @@ export default function ResicoPersonasFisicasPage() {
                     <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/50">
                       Fecha
                     </p>
-                    <p className="text-lg font-black text-white">Martes 1 de diciembre</p>
+                    <p className="text-lg font-black text-white">Martes 5 de enero de 2027</p>
                   </div>
                 </div>
 
